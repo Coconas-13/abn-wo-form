@@ -129,9 +129,11 @@ setTimeout(function () {
 </div>
 
 <div class="card" data-for="pj">
-<label class="t" for="why">เหตุผล / ประโยชน์ที่คาดหวัง (ไม่บังคับ)</label>
+<label class="t" for="why">วัตถุประสงค์ / ประโยชน์ที่คาดหวัง (ไม่บังคับ)</label>
 <textarea id="why" maxlength="200" placeholder="ลดความเสี่ยงพนักงานตก / เพิ่มกำลังผลิต"></textarea>
-<div class="hint" style="margin-top:6px">งาน PJ ต้องรอ ED / EM อนุมัติในกลุ่มก่อน ทีมช่างจึงรับงานได้</div>
+<label class="t" for="scope" style="margin-top:10px;display:block">ขอบเขตงาน (ไม่บังคับ)</label>
+<textarea id="scope" maxlength="300" placeholder="ราวสแตนเลส สูง 1.1 ม. ยาว 6 ม. พร้อมขาเกาะพื้น"></textarea>
+<div class="hint" style="margin-top:6px">งาน PJ ต้องรอ ED / EM อนุมัติในกลุ่มก่อน ผู้อนุมัติกำหนดขนาดงาน แผนวัน และผู้รับผิดชอบ</div>
 </div>
 
 <div class="card" data-for="pm">
@@ -204,16 +206,16 @@ setTimeout(function () {
 
 <script>
 /* ===== ตั้งค่า (แก้ 3 บรรทัดนี้) ===== */
-const LIFF_ID = '2013176204-gWhSfjhB';   // จาก LINE Developers > LIFF
-const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ชื่อกลุ่ม LINE ที่มีบอท (ใช้แสดงคำแนะนำ)
-const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง
+const LIFF_ID = 'ใส่ LIFF ID ตรงนี้';   // จาก LINE Developers > LIFF
+const GROUP_NAME = 'ชื่อกลุ่มแจ้งซ่อม';  // ชื่อกลุ่ม LINE ที่มีบอท (ใช้แสดงคำแนะนำ)
+const WEBAPP_URL = 'ใส่ URL Web app ตรงนี้'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง
 /* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.1 (14 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.5 (15 ธ.ค. 69)';
 
 const TYPES = {
   bm: { title: 'แจ้งซ่อม', send: 'ส่งแจ้งซ่อม', sym: 'อาการ', ph: 'มอเตอร์ร้อน มีกลิ่นไหม้', pic: 'รูปอาการ (ถ้ามี)', mcReq: true },
-  pj: { title: 'แจ้งสร้าง/ติดตั้ง', send: 'ส่งแจ้งงาน PJ', sym: 'งานที่ต้องการ', ph: 'ติดตั้งราวกันตกที่ชั้นลอย ไลน์ 2 ยาว 6 เมตร', pic: 'รูปหน้างาน (ถ้ามี)', mcReq: false, due: 'ต้องการเสร็จภายใน (ไม่บังคับ)' },
+  pj: { title: 'แจ้งสร้าง/ติดตั้ง', send: 'ส่งแจ้งงาน PJ', sym: 'งานที่ต้องการ', ph: 'ติดตั้งราวกันตกที่ชั้นลอย ไลน์ 2 ยาว 6 เมตร', pic: 'รูปหน้างาน (ถ้ามี)', mcReq: false, due: 'ต้องการใช้งานภายในวันที่ (ไม่บังคับ)' },
   ps: { title: 'แจ้งงานสนับสนุน', send: 'ส่งแจ้งงาน PS', sym: 'รายละเอียดงาน', ph: 'ล้างถังผสมก่อนเปลี่ยนสูตร / เบิกรอกโซ่ 1 ตัว', pic: 'รูปหน้างาน (ถ้ามี)', mcReq: false, due: 'ต้องการให้เสร็จวันที่ (ไม่บังคับ)' },
   pm: { title: 'เปิดงาน PM', send: 'ส่งเปิดงาน PM', sym: 'รายการ PM', ph: 'ตรวจลูกปืน อัดจาระบี เช็คสายพาน', pic: 'รูปก่อนทำ (ถ้ามี)', mcReq: true, due: 'วันที่จะทำ / กำหนดเสร็จ (ไม่บังคับ)' }
 };
@@ -241,7 +243,10 @@ function buildText() {
     else if (st === 'CM') lines.push('ไลน์หยุด: ไม่');
   } else if (type === 'pj') {
     const why = oneLine($('why').value);
-    lines = ['#เปิดงาน', 'ประเภทงาน: PJ', 'เครื่อง: ' + mc, 'งาน: ' + sym + (why ? ' | เหตุผล: ' + why : '')];
+    const scope = oneLine($('scope').value);
+    lines = ['#เปิดงาน', 'ประเภทงาน: PJ', 'เครื่อง: ' + mc, 'งาน: ' + sym];
+    if (why) lines.push('วัตถุประสงค์: ' + why);
+    if (scope) lines.push('ขอบเขต: ' + scope);
   } else if (type === 'ps') {
     lines = ['#เปิดงาน', 'ประเภทงาน: PS', 'เครื่อง: ' + mc, 'งาน: ' + (psKind ? '[' + psKind + '] ' : '') + sym];
   } else {
@@ -249,7 +254,7 @@ function buildText() {
     if ($('pmStop').value) lines.push('ไลน์หยุด: ' + $('pmStop').value);
     if (Number($('pmHr').value) > 0) lines.push('เวลาแผน: ' + Number($('pmHr').value) + ' ชม.');
   }
-  if (type !== 'bm' && dueTxt()) lines.push('กำหนดเสร็จ: ' + dueTxt());
+  if (type !== 'bm' && dueTxt()) lines.push((type === 'pj' ? 'ต้องการใช้: ' : 'กำหนดเสร็จ: ') + dueTxt());
   if (safety && type !== 'pm') lines.push('ความปลอดภัย: ' + safety);
   if (pics.length) lines.push('รูปแนบ: ' + pics.length + ' รูป (' + (upCode || 'รหัสหลังอัปโหลด') + ')');
   return lines.join('\n');
@@ -460,7 +465,7 @@ function start() {
   $('grpHint').textContent = 'กดส่งแล้วเลือกกลุ่ม "' + GROUP_NAME + '" (อยู่ในหมวด กลุ่ม) ติ๊กกลุ่มเดียว ข้อความจะส่งในชื่อของคุณ';
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setType(b.dataset.t)));
   document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', () => { $('eSt').style.display = 'none'; refresh(); }));
-  ['sym', 'why', 'stopAt', 'due', 'pmHr'].forEach(id => $(id).addEventListener('input', () => { if (id === 'sym') $('eSym').style.display = 'none'; refresh(); }));
+  ['sym', 'why', 'scope', 'stopAt', 'due', 'pmHr'].forEach(id => $(id).addEventListener('input', () => { if (id === 'sym') $('eSym').style.display = 'none'; refresh(); }));
   $('pmStop').addEventListener('change', () => { $('ePm').style.display = 'none'; refresh(); });
   $('mcInput').addEventListener('input', () => { $('eMc').style.display = 'none'; $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ'; drawMcList(); refresh(); });
   $('noMc').addEventListener('change', () => { $('eMc').style.display = 'none'; show('mcList', false); refresh(); });
