@@ -59,6 +59,23 @@ input[type=date],input[type=number],select{width:100%;font:inherit;padding:10px 
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
 .chk input{width:18px;height:18px}
+.rrow{padding:10px 0;border-bottom:1px solid var(--bg)}
+.rrow:last-child{border-bottom:0}
+.rhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.rhead b{font-size:15px}
+.rhead span{display:block;font-size:13px;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.seg button{font:inherit;font-size:14px;padding:8px 4px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.seg button.ok{border-color:#0F766E;background:#DDF1EE;color:#134E4A;font-weight:700}
+.seg button.ng{border-color:#B42318;background:#FDECEC;color:#B42318;font-weight:700}
+.seg button.sk{border-color:#B45309;background:#FEF3C7;color:#92400E;font-weight:700}
+.rnote{margin-top:8px}
+.rlock{margin-top:6px;font-size:13px;color:#134E4A;background:#DDF1EE;border-radius:8px;padding:6px 10px}
+.rgrp{font-size:13px;font-weight:700;color:var(--navy);margin:12px 0 2px}
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cnt div{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mut)}
+.cnt b{display:block;font-size:18px;color:var(--ink)}
+.allbtn{width:100%;font:inherit;font-size:14px;padding:10px;margin-top:10px;border:1.5px solid var(--navy);border-radius:10px;background:#fff;color:var(--navy);font-weight:600}
 </style>
 <script>
 /* ตัวตรวจปัญหา: แสดงสาเหตุบนจอแทนการค้างที่ "กำลังเปิดฟอร์ม…" */
@@ -99,7 +116,11 @@ setTimeout(function () {
 </div>
 
 <div class="card">
-<label class="t">เครื่อง <span class="req" id="mcReq">*</span></label>
+<label class="t"><span id="mcLbl">เครื่อง</span> <span class="req" id="mcReq">*</span></label>
+<div class="chips hide" id="pmMode" style="margin-bottom:8px">
+<span class="chip on" data-v="mc">รายเครื่อง</span>
+<span class="chip" data-v="rt">ทั้งเส้นทาง (Route)</span>
+</div>
 <div id="mcFixed" class="hide"><div class="mc" id="mcCode"></div><div class="mcn" id="mcName"></div></div>
 <div id="mcFree" class="hide">
 <input type="text" id="mcInput" placeholder="พิมพ์รหัส ชื่อ หรือพื้นที่ เช่น PM-02 / pellet" autocomplete="off">
@@ -151,7 +172,7 @@ setTimeout(function () {
 <input type="date" id="due">
 </div>
 
-<div class="card">
+<div class="card" id="picCard">
 <label class="t" id="picLbl">รูปอาการ (ถ้ามี)</label>
 <div id="addPic" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
 <label class="addpic"><input type="file" id="camIn" accept="image/*" capture="environment">ถ่ายรูป</label>
@@ -194,6 +215,22 @@ setTimeout(function () {
 </div>
 </form>
 
+<section id="rt" class="hide" style="display:flex;flex-direction:column;gap:14px">
+<div class="card">
+<div class="mc" id="rtWo"></div>
+<div class="mcn" id="rtInfo"></div>
+<div class="cnt" style="margin-top:10px">
+<div>ปกติ<b id="cOk">0</b></div><div>ผิดปกติ<b id="cNg">0</b></div><div>ข้าม<b id="cSk">0</b></div><div>ยังไม่เลือก<b id="cNa">0</b></div>
+</div>
+<button type="button" class="allbtn" id="rtAll">ตั้งที่ยังไม่เลือกเป็นปกติทั้งหมด</button>
+<div class="hint">ใช้ปุ่มนี้ = ใบงานอาจถูกสุ่มให้หัวหน้าตรวจหน้างาน</div>
+</div>
+<div class="card"><label class="t">ผลรายเครื่อง <span class="req">*</span></label><div id="rtList"></div></div>
+<div id="rtPicSlot"></div>
+<div class="err" id="eRt"></div>
+<div class="card"><label class="t">ข้อความที่จะส่งเข้ากลุ่ม</label><pre id="rtPv"></pre><div class="hint" id="rtGrp"></div></div>
+</section>
+
 <div id="done" class="msg ok hide"></div>
 <div id="fail" class="msg bad hide"></div>
 <div id="fallback" class="card hide">
@@ -213,7 +250,7 @@ const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ช�
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง
 /* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.7 (17 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.8.1 (17 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15 };
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -222,12 +259,17 @@ const TYPES = {
   bm: { title: 'แจ้งซ่อม', send: 'ส่งแจ้งซ่อม', sym: 'อาการ', ph: 'มอเตอร์ร้อน มีกลิ่นไหม้', pic: 'รูปอาการ (ถ้ามี)', mcReq: true },
   pj: { title: 'แจ้งสร้าง/ติดตั้ง', send: 'ส่งแจ้งงาน PJ', sym: 'งานที่ต้องการ', ph: 'ติดตั้งราวกันตกที่ชั้นลอย ไลน์ 2 ยาว 6 เมตร', pic: 'รูปหน้างาน *', mcReq: false, due: 'ต้องการใช้งานภายในวันที่ (ไม่บังคับ)' },
   ps: { title: 'แจ้งงานสนับสนุน', send: 'ส่งแจ้งงาน PS', sym: 'รายละเอียดงาน', ph: 'ล้างถังผสมก่อนเปลี่ยนสูตร / เบิกรอกโซ่ 1 ตัว', pic: 'รูปหน้างาน (ถ้ามี)', mcReq: false, due: 'ต้องการให้เสร็จวันที่ (ไม่บังคับ)' },
-  pm: { title: 'เปิดงาน PM', send: 'ส่งเปิดงาน PM', sym: 'รายการ PM', ph: 'ตรวจลูกปืน อัดจาระบี เช็คสายพาน', pic: 'รูปก่อนทำ (ถ้ามี)', mcReq: true, due: 'วันที่จะทำ / กำหนดเสร็จ (ไม่บังคับ)' }
+  pm: { title: 'เปิดงาน PM', send: 'ส่งเปิดงาน PM', sym: 'รายการ PM', ph: 'ตรวจลูกปืน อัดจาระบี เช็คสายพาน', pic: 'รูปก่อนทำ (ถ้ามี)', mcReq: true, due: 'วันที่จะทำ / กำหนดเสร็จ (ไม่บังคับ)' },
+  route: { title: 'บันทึกผล PM เส้นทาง', send: 'ส่งผลเข้ากลุ่ม', sym: '', ph: '', pic: 'รูปเส้นทาง *', mcReq: false } // ABN 2.8
 };
+// ABN 2.8: ใบงาน PM เส้นทาง (?t=route&wo=WO-xxx)
+const RT = { wo: '', info: null, res: {}, byAll: {}, photoMin: 1 };
 
 const $ = id => document.getElementById(id);
 let type = 'bm', machine = '', machineName = '', fixedMc = false, safety = '', psKind = '';
 let pics = [], upCode = '', machines = null; // machines = รายชื่อจากชีต Machines (null = ยังโหลดไม่ได้)
+let pmRoute = false, pmRouteKeep = false, routes = null; // ABN 2.8.1: เปิด PM ทั้งเส้นทาง · routes = [{id, n, k}] จากชีต PM_Route
+function isRt() { return type === 'pm' && pmRoute && !fixedMc; }
 
 function show(id, on) { $(id).classList.toggle('hide', !on); }
 function oneLine(t) { return String(t || '').replace(/\s*\n+\s*/g, ' ').trim(); }
@@ -237,6 +279,7 @@ function mcCode() { return noMc() ? '-' : (machine || oneLine($('mcInput').value
 function dueTxt() { const v = $('due').value; if (!v) return ''; const p = v.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
 
 function buildText() {
+  if (type === 'route') return routeText();
   const mc = mcCode();
   const sym = oneLine($('sym').value);
   let lines;
@@ -255,7 +298,7 @@ function buildText() {
   } else if (type === 'ps') {
     lines = ['#เปิดงาน', 'ประเภทงาน: PS', 'เครื่อง: ' + mc, 'งาน: ' + (psKind ? '[' + psKind + '] ' : '') + sym];
   } else {
-    lines = ['#เปิดงาน', 'ประเภทงาน: PM', 'เครื่อง: ' + mc, 'งาน: ' + sym];
+    lines = ['#เปิดงาน', 'ประเภทงาน: PM', (isRt() ? 'เส้นทาง: ' : 'เครื่อง: ') + mc, 'งาน: ' + sym];
     if ($('pmStop').value) lines.push('ไลน์หยุด: ' + $('pmStop').value);
     if (Number($('pmHr').value) > 0) lines.push('เวลาแผน: ' + Number($('pmHr').value) + ' ชม.');
   }
@@ -284,11 +327,14 @@ function setType(t) {
   ['eMc', 'eSym', 'eSt', 'ePs', 'ePm', 'eWhy', 'ePic'].forEach(id => { $(id).style.display = 'none'; });
   $('picLbl').textContent = t === 'pj' && !FORM_CFG.pjPhotoReq ? 'รูปหน้างาน (ถ้ามี)' : T.pic;
   $('whyReq').classList.toggle('hide', !FORM_CFG.pjNeedReq);
+  show('pmMode', t === 'pm' && !fixedMc);
+  setPmMode(t === 'pm' && pmRouteKeep);
   if (t === 'pm' && safety) { safety = ''; document.querySelectorAll('#sf .chip').forEach(x => x.classList.toggle('on', x.dataset.v === '')); }
   refresh();
 }
 
 function refresh() {
+  if (type === 'route') { routeRefresh(); return; }
   document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
   show('stopBox', type === 'bm' && status() === 'BM');
   $('mcInput').disabled = noMc();
@@ -296,16 +342,33 @@ function refresh() {
 }
 
 function knownMc(code) {
+  if (isRt()) return !routes || routes.some(r => r.id === code); // ABN 2.8.1
   if (!machines) return true; // โหลดรายชื่อไม่ได้: ให้บอทตรวจแทน
   return machines.some(m => m.c === code);
 }
 
+// ABN 2.8.1: สลับ รายเครื่อง / ทั้งเส้นทาง (quiet = ไม่ล้างค่าที่พิมพ์)
+function setPmMode(on, quiet) {
+  const was = pmRoute;
+  pmRoute = !!on && !fixedMc;
+  if (type === 'pm') pmRouteKeep = pmRoute;
+  document.querySelectorAll('#pmMode .chip').forEach(x => x.classList.toggle('on', x.dataset.v === (pmRoute ? 'rt' : 'mc')));
+  $('mcLbl').textContent = pmRoute ? 'เส้นทาง' : 'เครื่อง';
+  $('mcInput').placeholder = pmRoute ? 'พิมพ์รหัสหรือชื่อเส้นทาง เช่น R-001 / อาคาร A' : 'พิมพ์รหัส ชื่อ หรือพื้นที่ เช่น PM-02 / pellet';
+  if (!quiet && was !== pmRoute) { $('mcInput').value = ''; show('mcList', false); }
+  $('mcHint').textContent = pmRoute
+    ? (routes ? 'เลือกเส้นทาง (' + routes.length + ' เส้นทาง) ระบบเปิด 1 ใบงานรวมทุกเครื่องในเส้นทาง' : 'พิมพ์รหัสเส้นทาง เช่น R-001 ระบบเปิด 1 ใบงานรวมทุกเครื่อง')
+    : (machines ? 'พิมพ์แล้วเลือกจากรายการ (' + machines.length + ' เครื่อง)' : 'พิมพ์แล้วเลือกจากรายการ');
+  $('eMc').style.display = 'none';
+}
+
 function validate() {
+  if (type === 'route') return routeValidate();
   let ok = true;
   const mc = mcCode();
   let mcErr = '';
-  if (!mc) mcErr = TYPES[type].mcReq ? 'ใส่รหัสเครื่อง' : 'ใส่รหัสเครื่อง หรือติ๊ก ไม่ผูกเครื่อง';
-  else if (mc !== '-' && !fixedMc && !knownMc(mc)) mcErr = 'ไม่พบรหัส ' + mc + ' ในรายชื่อเครื่อง เลือกจากรายการ';
+  if (!mc) mcErr = isRt() ? 'เลือกเส้นทาง' : (TYPES[type].mcReq ? 'ใส่รหัสเครื่อง' : 'ใส่รหัสเครื่อง หรือติ๊ก ไม่ผูกเครื่อง');
+  else if (mc !== '-' && !fixedMc && !knownMc(mc)) mcErr = isRt() ? 'ไม่พบเส้นทาง ' + mc + ' เลือกจากรายการ' : 'ไม่พบรหัส ' + mc + ' ในรายชื่อเครื่อง เลือกจากรายการ';
   $('eMc').textContent = mcErr; $('eMc').style.display = mcErr ? 'block' : 'none'; if (mcErr) ok = false;
   const sym = oneLine($('sym').value);
   const symOk = sym.replace(/\s+/g, '').length >= MIN_TXT;
@@ -328,9 +391,10 @@ function validate() {
 
 function drawMcList() {
   const q = oneLine($('mcInput').value).toLowerCase().replace(/[\s\-_.]+/g, '');
-  if (!machines || !q) { show('mcList', false); return; }
+  const src = isRt() ? (routes || []).map(r => ({ c: r.id, n: r.n || r.id, a: r.k + ' เครื่อง' })) : machines; // ABN 2.8.1
+  if (!src || !q) { show('mcList', false); return; }
   const key = t => String(t || '').toLowerCase().replace(/[\s\-_.]+/g, '');
-  const hit = machines.filter(m => key(m.c).indexOf(q) >= 0 || key(m.n).indexOf(q) >= 0 || key(m.a).indexOf(q) >= 0).slice(0, 30);
+  const hit = src.filter(m => key(m.c).indexOf(q) >= 0 || key(m.n).indexOf(q) >= 0 || key(m.a).indexOf(q) >= 0).slice(0, 30);
   const exact = hit.length === 1 && key(hit[0].c) === q;
   if (!hit.length || exact) { show('mcList', false); if (exact) $('mcHint').textContent = hit[0].n; return; }
   $('mcList').innerHTML = '';
@@ -353,13 +417,150 @@ async function loadMachines() {
     const res = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'machines', idToken: idToken }) });
     const j = await res.json();
+    if (j.ok && Array.isArray(j.routes)) routes = j.routes; // ABN 2.8.1
     if (j.ok && Array.isArray(j.machines) && j.machines.length) {
       machines = j.machines;
       if (j.form) { Object.assign(FORM_CFG, j.form); setType(type); } // ABN 2.7
       $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ (' + machines.length + ' เครื่อง)';
+      if (isRt()) setPmMode(true, true);
       drawMcList();
     }
   } catch (e) { /* โหลดไม่ได้: พิมพ์รหัสเองได้ บอทจะตรวจให้ */ }
+}
+
+/* ===== ABN 2.8: บันทึกผล PM เส้นทาง ===== */
+function routeStart(q) {
+  type = 'route';
+  RT.wo = String(q.get('wo') || '').toUpperCase();
+  $('ttl').textContent = TYPES.route.title; document.title = TYPES.route.title;
+  $('sub').textContent = 'เลือกผลทุกเครื่อง แนบรูป แล้วส่งเข้ากลุ่ม';
+  $('rtPicSlot').appendChild($('picCard'));
+  $('picLbl').textContent = TYPES.route.pic;
+  $('send').textContent = TYPES.route.send;
+  $('rtGrp').textContent = 'กดส่งแล้วเลือกกลุ่ม "' + GROUP_NAME + '" ข้อความจะส่งในชื่อของคุณ';
+  ['picIn', 'camIn'].forEach(id => $(id).addEventListener('change', e => { addPics(e.target.files); e.target.value = ''; }));
+  $('send').addEventListener('click', send);
+  $('rtAll').addEventListener('click', () => {
+    (RT.info.machines || []).forEach(m => { if (!m.lk && !RT.res[m.c]) { RT.res[m.c] = { r: 'ok', note: '' }; RT.byAll[m.c] = 1; } });
+    $('eRt').style.display = 'none'; drawRoute(); refresh();
+  });
+  if (!/^WO-\d{6}-\d{3}$/.test(RT.wo)) { routeFail('ลิงก์ไม่มีเลขใบงาน (wo=WO-xxx) เปิดจากปุ่ม บันทึกผลเส้นทาง ใต้ข้อความบอท'); return; }
+  loadRoute();
+}
+
+function routeFail(msg) {
+  show('loading', false);
+  $('fail').innerHTML = msg + '<br><br>บันทึกแบบพิมพ์ในกลุ่มแทนได้:<br>#ผลpm ' + (RT.wo || 'WO-xxx') +
+    '<br>ผิดปกติ: รหัสเครื่อง อาการ; รหัสเครื่อง อาการ<br>ข้าม: รหัสเครื่อง เหตุผล<br>(เครื่องที่ไม่ระบุ = ปกติ แล้วส่งรูปตามที่บอทขอ)';
+  show('fail', true);
+}
+
+async function loadRoute() {
+  if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { routeFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
+  try {
+    const idToken = liff.getIDToken();
+    if (!idToken) throw new Error('ไม่มี ID token (ตรวจ scope openid ของ LIFF หรือเปิดฟอร์มใหม่)');
+    const res = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'route', idToken: idToken, wo: RT.wo }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'โหลดรายการเครื่องไม่ได้');
+    routeLoaded(j);
+  } catch (e) { routeFail('โหลดใบงานเส้นทางไม่ได้: ' + (e && e.message ? e.message : e)); }
+}
+
+function routeLoaded(j) {
+  RT.info = j; RT.res = {}; RT.byAll = {};
+  RT.photoMin = Number(j.photoMin) || 0;
+  machine = j.route || '';
+  $('rtWo').textContent = j.wo + ' · ' + (j.route || '');
+  $('rtInfo').textContent = [j.name, j.task, j.due ? 'ครบกำหนด ' + j.due : ''].filter(Boolean).join(' · ');
+  $('picLbl').textContent = RT.photoMin > 0 ? 'รูปเส้นทาง (อย่างน้อย ' + RT.photoMin + ' รูป) *' : 'รูปเส้นทาง (ถ้ามี)';
+  if (Number(j.photos) >= RT.photoMin && RT.photoMin > 0) $('picLbl').textContent += ' · ใบงานมีรูปแล้ว ' + j.photos + ' รูป';
+  drawRoute();
+  show('loading', false); show('rt', true); show('bar', true);
+  refresh();
+}
+
+function drawRoute() {
+  const L = $('rtList'); L.innerHTML = '';
+  const ms = RT.info.machines || [];
+  const multi = new Set(ms.map(m => m.s || '')).size > 1;
+  let last = null;
+  ms.forEach(m => {
+    if (multi && (m.s || '') !== last) { last = m.s || ''; const g = document.createElement('div'); g.className = 'rgrp'; g.textContent = last || 'ไม่ระบุ Section'; L.appendChild(g); }
+    const row = document.createElement('div'); row.className = 'rrow';
+    const h = document.createElement('div'); h.className = 'rhead';
+    const t = document.createElement('div'); const b = document.createElement('b'); b.textContent = m.c; const sp = document.createElement('span'); sp.textContent = m.n || '';
+    t.appendChild(b); t.appendChild(sp); h.appendChild(t); row.appendChild(h);
+    if (m.lk) {
+      const lk = document.createElement('div'); lk.className = 'rlock'; lk.textContent = 'ทำรวมกับ ' + m.lk + ' (ไม่ต้องเลือก)'; row.appendChild(lk);
+    } else {
+      const cur = RT.res[m.c] || {};
+      const seg = document.createElement('div'); seg.className = 'seg';
+      [['ok', 'ปกติ'], ['ng', 'ผิดปกติ'], ['sk', 'ข้าม']].forEach(o => {
+        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = o[1];
+        if (cur.r === o[0]) btn.className = o[0];
+        btn.onclick = () => { RT.res[m.c] = { r: o[0], note: (RT.res[m.c] || {}).note || '' }; delete RT.byAll[m.c]; $('eRt').style.display = 'none'; drawRoute(); refresh(); };
+        seg.appendChild(btn);
+      });
+      row.appendChild(seg);
+      if (cur.r === 'ng' || cur.r === 'sk') {
+        const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'rnote';
+        inp.placeholder = cur.r === 'ng' ? 'อาการ เช่น สายพานหย่อน ลูกปืนมีเสียง' : 'เหตุผลที่ข้าม เช่น ไลน์เดิน หยุดเครื่องไม่ได้';
+        inp.value = cur.note || '';
+        inp.oninput = e => { RT.res[m.c].note = e.target.value; $('eRt').style.display = 'none'; refresh(); };
+        row.appendChild(inp);
+      }
+    }
+    L.appendChild(row);
+  });
+}
+
+function routeCounts() {
+  const ms = (RT.info && RT.info.machines) || [];
+  const c = { ok: 0, ng: 0, sk: 0, na: 0 };
+  ms.forEach(m => { if (m.lk) return; const r = (RT.res[m.c] || {}).r; if (r) c[r]++; else c.na++; });
+  return c;
+}
+
+function routeRefresh() {
+  if (!RT.info) return;
+  const c = routeCounts();
+  $('cOk').textContent = c.ok; $('cNg').textContent = c.ng; $('cSk').textContent = c.sk; $('cNa').textContent = c.na;
+  show('rtAll', c.na > 0);
+  $('rtPv').textContent = routeText();
+}
+
+function cleanNote(t) { return oneLine(t).replace(/;/g, ',').slice(0, 120); }
+
+function routeText() {
+  if (!RT.info) return '';
+  const ms = RT.info.machines || [];
+  const list = k => ms.filter(m => !m.lk && (RT.res[m.c] || {}).r === k).map(m => m.c + ' ' + cleanNote(RT.res[m.c].note)).join('; ');
+  const c = routeCounts();
+  const all = Object.keys(RT.byAll).filter(k => (RT.res[k] || {}).r === 'ok').length;
+  const lines = ['#ผลpm ' + RT.info.wo, 'เส้นทาง: ' + (RT.info.route || '') + (RT.info.name ? ' ' + RT.info.name : ''), 'ปกติ: ' + c.ok];
+  if (c.ng) lines.push('ผิดปกติ: ' + list('ng'));
+  if (c.sk) lines.push('ข้าม: ' + list('sk'));
+  const lk = ms.filter(m => m.lk).length;
+  if (lk) lines.push('ทำรวมกับรอบใหญ่: ' + lk + ' เครื่อง');
+  lines.push('ปุ่มปกติทั้งหมด: ' + all);
+  if (pics.length && !(picUpFailed && !upCode)) lines.push('รูปแนบ: ' + pics.length + ' รูป (' + (upCode || 'รหัสหลังอัปโหลด') + ')');
+  return lines.join('\n');
+}
+
+function routeValidate() {
+  if (!RT.info) return false;
+  const ms = RT.info.machines || [];
+  const errs = [];
+  const na = ms.filter(m => !m.lk && !(RT.res[m.c] || {}).r).map(m => m.c);
+  if (na.length) errs.push('ยังไม่เลือกผล ' + na.length + ' เครื่อง: ' + na.slice(0, 8).join(', ') + (na.length > 8 ? ' …' : ''));
+  const miss = ms.filter(m => { const x = RT.res[m.c] || {}; return (x.r === 'ng' || x.r === 'sk') && !oneLine(x.note); }).map(m => m.c);
+  if (miss.length) errs.push('ใส่อาการ / เหตุผลของ ' + miss.join(', '));
+  const have = Number(RT.info.photos) || 0;
+  if (RT.photoMin > 0 && pics.length + have < RT.photoMin && !picUpFailed) errs.push('แนบรูปเส้นทางอย่างน้อย ' + RT.photoMin + ' รูป');
+  $('eRt').textContent = errs.join(' | '); $('eRt').style.display = errs.length ? 'block' : 'none';
+  return !errs.length;
 }
 
 function fallback(text) {
@@ -433,17 +634,17 @@ function resetSend() { $('send').disabled = false; $('send').textContent = TYPES
 async function send() {
   if (!validate()) { refresh(); return; }
   show('fail', false);
-  if (pics.length && !upCode && !(picUpFailed && type === 'pj')) {
+  if (pics.length && !upCode && !(picUpFailed && (type === 'pj' || type === 'route'))) {
     $('send').disabled = true; $('send').textContent = 'กำลังอัปโหลดรูป…';
     try {
       upCode = await upload();
       refresh();
     } catch (err) {
       resetSend();
-      if (type === 'pj') { // ABN 2.7: ส่งคำขอได้ แล้วแนบรูปหน้างานในกลุ่ม (บอทยังไม่ส่งให้ผู้อนุมัติจนกว่าจะได้รูป)
+      if (type === 'pj' || type === 'route') { // ABN 2.7 / 2.8: ส่งข้อความได้ แล้วแนบรูปในกลุ่ม (บอทรอรูปก่อนบันทึก)
         picUpFailed = true; refresh();
         $('fail').textContent = 'อัปโหลดรูปไม่สำเร็จ: ' + (err && err.message ? err.message : err) +
-          ' | กดส่งอีกครั้ง = ส่งคำขอโดยไม่มีรูป แล้วกด แนบรูปหน้างาน ใต้ข้อความบอทในกลุ่ม ส่งรูปภายใน 1 นาที';
+          ' | กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วกด แนบรูป ใต้ข้อความบอทในกลุ่ม ส่งรูปภายใน 1 นาที (บอทเก็บผลไว้ให้)';
         show('fail', true);
         return;
       }
@@ -459,8 +660,8 @@ async function send() {
     const res = await liff.shareTargetPicker([{ type: 'text', text: text }]); // ห้ามใส่ isMultiple:false = จะเหลือแต่รายชื่อเพื่อน ไม่มีกลุ่ม
     if (res) {
       show('f', false); show('bar', false);
-      $('done').innerHTML = '<b>ส่งแล้ว</b><br>รอบอทตอบเลข WO ในกลุ่ม' + (pics.length ? ' พร้อมรูป ' + pics.length + ' รูป' : '');
-      show('done', true);
+      $('done').innerHTML = '<b>ส่งแล้ว</b><br>' + (type === 'route' ? 'รอบอทตอบผลเส้นทางในกลุ่ม' : 'รอบอทตอบเลข WO ในกลุ่ม') + (pics.length ? ' พร้อมรูป ' + pics.length + ' รูป' : '');
+      show('done', true); show('rt', false);
       if (liff.isInClient()) setTimeout(() => liff.closeWindow(), 3000);
     } else {
       resetSend();
@@ -477,6 +678,7 @@ async function send() {
 
 function start() {
   const q = new URLSearchParams(location.search);
+  if (String(q.get('t') || '').toLowerCase() === 'route') { routeStart(q); return; } // ABN 2.8
   machine = oneLine(q.get('m') || '').toUpperCase();
   machineName = oneLine(q.get('n') || '');
   fixedMc = !!machine;
@@ -492,7 +694,10 @@ function start() {
   document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', () => { $('eSt').style.display = 'none'; refresh(); }));
   ['sym', 'why', 'scope', 'stopAt', 'due', 'pmHr'].forEach(id => $(id).addEventListener('input', () => { if (id === 'sym') $('eSym').style.display = 'none'; if (id === 'why') $('eWhy').style.display = 'none'; refresh(); }));
   $('pmStop').addEventListener('change', () => { $('ePm').style.display = 'none'; refresh(); });
-  $('mcInput').addEventListener('input', () => { $('eMc').style.display = 'none'; $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ'; drawMcList(); refresh(); });
+  $('mcInput').addEventListener('input', () => { $('eMc').style.display = 'none'; if (!isRt()) $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ'; drawMcList(); refresh(); });
+  document.querySelectorAll('#pmMode .chip').forEach(c => c.addEventListener('click', () => { setPmMode(c.dataset.v === 'rt'); refresh(); })); // ABN 2.8.1
+  const rq = oneLine(q.get('r') || '').toUpperCase(); // ?t=pm&r=R-001 = เปิดฟอร์มที่เส้นทางนั้น
+  if (rq && !fixedMc) { pmRoute = pmRouteKeep = true; $('mcInput').value = rq; }
   $('noMc').addEventListener('change', () => { $('eMc').style.display = 'none'; show('mcList', false); refresh(); });
   document.querySelectorAll('#sf .chip').forEach(c => c.addEventListener('click', () => {
     document.querySelectorAll('#sf .chip').forEach(x => x.classList.remove('on'));
