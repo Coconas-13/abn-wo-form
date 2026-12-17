@@ -129,11 +129,12 @@ setTimeout(function () {
 </div>
 
 <div class="card" data-for="pj">
-<label class="t" for="why">วัตถุประสงค์ / ประโยชน์ที่คาดหวัง (ไม่บังคับ)</label>
-<textarea id="why" maxlength="200" placeholder="ลดความเสี่ยงพนักงานตก / เพิ่มกำลังผลิต"></textarea>
+<label class="t" for="why">ปัญหา / ความจำเป็น <span class="req" id="whyReq">*</span></label>
+<textarea id="why" maxlength="300" placeholder="พนักงานต้องปีนขึ้นชั้นลอยโดยไม่มีราวกันตก เสี่ยงตก (ทำไมต้องทำ ถ้าไม่ทำเกิดอะไร)"></textarea>
+<div class="err" id="eWhy">ใส่ปัญหา / ความจำเป็น</div>
 <label class="t" for="scope" style="margin-top:10px;display:block">ขอบเขตงาน (ไม่บังคับ)</label>
 <textarea id="scope" maxlength="300" placeholder="ราวสแตนเลส สูง 1.1 ม. ยาว 6 ม. พร้อมขาเกาะพื้น"></textarea>
-<div class="hint" style="margin-top:6px">งาน PJ ต้องรอ ED / EM อนุมัติในกลุ่มก่อน ผู้อนุมัติกำหนดขนาดงาน แผนวัน และผู้รับผิดชอบ</div>
+<div class="hint" style="margin-top:6px">งาน PJ ต้องแนบรูปหน้างานอย่างน้อย 1 รูป (งานติดตั้งในพื้นที่ว่าง ถ่ายพื้นที่ที่จะติดตั้ง) แล้วรอ ED / EM อนุมัติในกลุ่ม ผู้อนุมัติอาจขอข้อมูลเพิ่มหรือนัดสำรวจก่อน ให้ตอบด้วย #ตอบ WO-xxx ข้อความ</div>
 </div>
 
 <div class="card" data-for="pm">
@@ -158,6 +159,7 @@ setTimeout(function () {
 </div>
 <div class="pics" id="pics"></div>
 <div class="hint" id="picHint">สูงสุด 3 รูป ระบบย่อรูปให้อัตโนมัติ</div>
+<div class="err" id="ePic">แนบรูปหน้างานอย่างน้อย 1 รูป</div>
 </div>
 
 <div class="card" data-for="bm">
@@ -211,11 +213,14 @@ const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ช�
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง
 /* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.5 (15 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.7 (17 ธ.ค. 69)';
+// ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
+const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15 };
+let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
 
 const TYPES = {
   bm: { title: 'แจ้งซ่อม', send: 'ส่งแจ้งซ่อม', sym: 'อาการ', ph: 'มอเตอร์ร้อน มีกลิ่นไหม้', pic: 'รูปอาการ (ถ้ามี)', mcReq: true },
-  pj: { title: 'แจ้งสร้าง/ติดตั้ง', send: 'ส่งแจ้งงาน PJ', sym: 'งานที่ต้องการ', ph: 'ติดตั้งราวกันตกที่ชั้นลอย ไลน์ 2 ยาว 6 เมตร', pic: 'รูปหน้างาน (ถ้ามี)', mcReq: false, due: 'ต้องการใช้งานภายในวันที่ (ไม่บังคับ)' },
+  pj: { title: 'แจ้งสร้าง/ติดตั้ง', send: 'ส่งแจ้งงาน PJ', sym: 'งานที่ต้องการ', ph: 'ติดตั้งราวกันตกที่ชั้นลอย ไลน์ 2 ยาว 6 เมตร', pic: 'รูปหน้างาน *', mcReq: false, due: 'ต้องการใช้งานภายในวันที่ (ไม่บังคับ)' },
   ps: { title: 'แจ้งงานสนับสนุน', send: 'ส่งแจ้งงาน PS', sym: 'รายละเอียดงาน', ph: 'ล้างถังผสมก่อนเปลี่ยนสูตร / เบิกรอกโซ่ 1 ตัว', pic: 'รูปหน้างาน (ถ้ามี)', mcReq: false, due: 'ต้องการให้เสร็จวันที่ (ไม่บังคับ)' },
   pm: { title: 'เปิดงาน PM', send: 'ส่งเปิดงาน PM', sym: 'รายการ PM', ph: 'ตรวจลูกปืน อัดจาระบี เช็คสายพาน', pic: 'รูปก่อนทำ (ถ้ามี)', mcReq: true, due: 'วันที่จะทำ / กำหนดเสร็จ (ไม่บังคับ)' }
 };
@@ -245,7 +250,7 @@ function buildText() {
     const why = oneLine($('why').value);
     const scope = oneLine($('scope').value);
     lines = ['#เปิดงาน', 'ประเภทงาน: PJ', 'เครื่อง: ' + mc, 'งาน: ' + sym];
-    if (why) lines.push('วัตถุประสงค์: ' + why);
+    if (why) lines.push('ปัญหา/ความจำเป็น: ' + why);
     if (scope) lines.push('ขอบเขต: ' + scope);
   } else if (type === 'ps') {
     lines = ['#เปิดงาน', 'ประเภทงาน: PS', 'เครื่อง: ' + mc, 'งาน: ' + (psKind ? '[' + psKind + '] ' : '') + sym];
@@ -256,7 +261,7 @@ function buildText() {
   }
   if (type !== 'bm' && dueTxt()) lines.push((type === 'pj' ? 'ต้องการใช้: ' : 'กำหนดเสร็จ: ') + dueTxt());
   if (safety && type !== 'pm') lines.push('ความปลอดภัย: ' + safety);
-  if (pics.length) lines.push('รูปแนบ: ' + pics.length + ' รูป (' + (upCode || 'รหัสหลังอัปโหลด') + ')');
+  if (pics.length && !(picUpFailed && !upCode)) lines.push('รูปแนบ: ' + pics.length + ' รูป (' + (upCode || 'รหัสหลังอัปโหลด') + ')');
   return lines.join('\n');
 }
 
@@ -276,7 +281,9 @@ function setType(t) {
   $('mcReq').classList.toggle('hide', !T.mcReq);
   show('noMcBox', !fixedMc && !T.mcReq);
   if (T.mcReq) $('noMc').checked = false;
-  ['eMc', 'eSym', 'eSt', 'ePs', 'ePm'].forEach(id => { $(id).style.display = 'none'; });
+  ['eMc', 'eSym', 'eSt', 'ePs', 'ePm', 'eWhy', 'ePic'].forEach(id => { $(id).style.display = 'none'; });
+  $('picLbl').textContent = t === 'pj' && !FORM_CFG.pjPhotoReq ? 'รูปหน้างาน (ถ้ามี)' : T.pic;
+  $('whyReq').classList.toggle('hide', !FORM_CFG.pjNeedReq);
   if (t === 'pm' && safety) { safety = ''; document.querySelectorAll('#sf .chip').forEach(x => x.classList.toggle('on', x.dataset.v === '')); }
   refresh();
 }
@@ -307,6 +314,15 @@ function validate() {
   if (type === 'bm') { $('eSt').style.display = status() ? 'none' : 'block'; if (!status()) ok = false; }
   if (type === 'ps') { $('ePs').style.display = psKind ? 'none' : 'block'; if (!psKind) ok = false; }
   if (type === 'pm') { $('ePm').style.display = $('pmStop').value ? 'none' : 'block'; if (!$('pmStop').value) ok = false; }
+  if (type === 'pj') { // ABN 2.7: ปัญหา / ความจำเป็น + รูปหน้างาน
+    const why = oneLine($('why').value);
+    const n = why.replace(/\s+/g, '').length;
+    const whyErr = !FORM_CFG.pjNeedReq ? '' : (!why ? 'ใส่ปัญหา / ความจำเป็น (ทำไมต้องทำ ถ้าไม่ทำเกิดอะไร)' :
+      (n < FORM_CFG.pjNeedMin ? 'ปัญหา / ความจำเป็น สั้นเกินไป บอกปัญหาและผลกระทบ อย่างน้อย ' + FORM_CFG.pjNeedMin + ' ตัวอักษร' : ''));
+    $('eWhy').textContent = whyErr; $('eWhy').style.display = whyErr ? 'block' : 'none'; if (whyErr) ok = false;
+    const picErr = FORM_CFG.pjPhotoReq && !pics.length;
+    $('ePic').style.display = picErr ? 'block' : 'none'; if (picErr) ok = false;
+  }
   return ok;
 }
 
@@ -339,6 +355,7 @@ async function loadMachines() {
     const j = await res.json();
     if (j.ok && Array.isArray(j.machines) && j.machines.length) {
       machines = j.machines;
+      if (j.form) { Object.assign(FORM_CFG, j.form); setType(type); } // ABN 2.7
       $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ (' + machines.length + ' เครื่อง)';
       drawMcList();
     }
@@ -378,6 +395,7 @@ function shrink(file) {
 
 function drawPics() {
   $('pics').innerHTML = '';
+  if (pics.length) $('ePic').style.display = 'none';
   pics.forEach((d, i) => {
     const el = document.createElement('div'); el.className = 'pic';
     el.innerHTML = '<img alt="รูปที่ ' + (i + 1) + '"><button type="button" aria-label="ลบรูป">×</button>';
@@ -415,13 +433,20 @@ function resetSend() { $('send').disabled = false; $('send').textContent = TYPES
 async function send() {
   if (!validate()) { refresh(); return; }
   show('fail', false);
-  if (pics.length && !upCode) {
+  if (pics.length && !upCode && !(picUpFailed && type === 'pj')) {
     $('send').disabled = true; $('send').textContent = 'กำลังอัปโหลดรูป…';
     try {
       upCode = await upload();
       refresh();
     } catch (err) {
       resetSend();
+      if (type === 'pj') { // ABN 2.7: ส่งคำขอได้ แล้วแนบรูปหน้างานในกลุ่ม (บอทยังไม่ส่งให้ผู้อนุมัติจนกว่าจะได้รูป)
+        picUpFailed = true; refresh();
+        $('fail').textContent = 'อัปโหลดรูปไม่สำเร็จ: ' + (err && err.message ? err.message : err) +
+          ' | กดส่งอีกครั้ง = ส่งคำขอโดยไม่มีรูป แล้วกด แนบรูปหน้างาน ใต้ข้อความบอทในกลุ่ม ส่งรูปภายใน 1 นาที';
+        show('fail', true);
+        return;
+      }
       $('fail').textContent = 'อัปโหลดรูปไม่สำเร็จ: ' + (err && err.message ? err.message : err) + ' | กดส่งอีกครั้ง หรือลบรูปแล้วส่ง (แนบรูปทีหลังได้: กดปุ่ม แนบรูป ใต้ข้อความบอท แล้วส่งรูปภายใน 1 นาที)';
       show('fail', true);
       return;
@@ -465,7 +490,7 @@ function start() {
   $('grpHint').textContent = 'กดส่งแล้วเลือกกลุ่ม "' + GROUP_NAME + '" (อยู่ในหมวด กลุ่ม) ติ๊กกลุ่มเดียว ข้อความจะส่งในชื่อของคุณ';
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setType(b.dataset.t)));
   document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', () => { $('eSt').style.display = 'none'; refresh(); }));
-  ['sym', 'why', 'scope', 'stopAt', 'due', 'pmHr'].forEach(id => $(id).addEventListener('input', () => { if (id === 'sym') $('eSym').style.display = 'none'; refresh(); }));
+  ['sym', 'why', 'scope', 'stopAt', 'due', 'pmHr'].forEach(id => $(id).addEventListener('input', () => { if (id === 'sym') $('eSym').style.display = 'none'; if (id === 'why') $('eWhy').style.display = 'none'; refresh(); }));
   $('pmStop').addEventListener('change', () => { $('ePm').style.display = 'none'; refresh(); });
   $('mcInput').addEventListener('input', () => { $('eMc').style.display = 'none'; $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ'; drawMcList(); refresh(); });
   $('noMc').addEventListener('change', () => { $('eMc').style.display = 'none'; show('mcList', false); refresh(); });
