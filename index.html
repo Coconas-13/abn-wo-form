@@ -81,6 +81,8 @@ input[type=date],input[type=number],select{width:100%;font:inherit;padding:10px 
 .cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .cnt div{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mut)}
 .cnt b{display:block;font-size:18px;color:var(--ink)}
+.chips.lg .chip{padding:10px 18px;font-size:15px}
+.warn{font-size:13px;color:#92400E;background:#FEF3C7;border-radius:8px;padding:6px 10px;margin-top:8px}
 .allbtn{width:100%;font:inherit;font-size:14px;padding:10px;margin-top:10px;border:1.5px solid var(--navy);border-radius:10px;background:#fff;color:var(--navy);font-weight:600}
 </style>
 <script>
@@ -121,13 +123,13 @@ setTimeout(function () {
 </div>
 </div>
 
-<div class="card">
+<div class="card" id="mcCard">
 <label class="t"><span id="mcLbl">เครื่อง</span> <span class="req" id="mcReq">*</span></label>
 <div class="chips hide" id="pmMode" style="margin-bottom:8px">
 <span class="chip on" data-v="mc">รายเครื่อง</span>
 <span class="chip" data-v="rt">ทั้งเส้นทาง (Route)</span>
 </div>
-<div id="mcFixed" class="hide"><div class="mc" id="mcCode"></div><div class="mcn" id="mcName"></div></div>
+<div id="mcFixed" class="hide"><div class="mc" id="mcCode"></div><div class="mcn" id="mcName"></div><button type="button" class="allbtn hide" id="mcChange">แจ้งผิดเครื่อง? กดเพื่อเปลี่ยน</button></div>
 <div id="mcFree" class="hide">
 <input type="text" id="mcInput" placeholder="พิมพ์รหัส ชื่อ หรือพื้นที่ เช่น PM-02 / pellet" autocomplete="off">
 <div class="mclist hide" id="mcList"></div>
@@ -241,6 +243,57 @@ setTimeout(function () {
 <div class="card"><div id="phWo" style="font-weight:700;font-size:17px"></div><div id="phInfo" class="hint" style="margin-top:4px"></div></div>
 <div id="phList" style="display:flex;flex-direction:column;gap:14px"></div>
 </section>
+<section id="dn" class="hide" style="display:flex;flex-direction:column;gap:14px">
+<div class="card"><div class="mc" id="dnWo"></div><div class="mcn" id="dnInfo"></div><pre id="dnSym" style="margin-top:8px"></pre></div>
+<div id="dnMcSlot"></div>
+<div class="card" id="dnStopCard">
+<label class="t">ไลน์ผลิตหยุดไหม (ยืนยัน) <span class="req">*</span></label>
+<div class="chips lg" id="dnStop"><span class="chip" data-v="ใช่">ไลน์หยุด</span><span class="chip" data-v="ไม่">ไลน์ไม่หยุด</span></div>
+<div class="hint" id="dnStopHint"></div>
+<div id="dnStopAtBox" class="hide" style="margin-top:10px"><label class="t" for="dnStopAt">หยุดตั้งแต่ (ไม่บังคับ)</label><input type="time" id="dnStopAt"><div class="hint">เว้นว่าง = นับจากเวลาแจ้ง</div></div>
+</div>
+<div class="card hide" id="dnStartCard">
+<label class="t" for="dnStart">เวลาเริ่มซ่อม <span class="req" id="dnStartReq">*</span></label>
+<input type="time" id="dnStart">
+<div class="hint">ไม่ได้กด ถึงหน้างาน ใส่เวลาที่เริ่มซ่อมจริง (ใช้คำนวณเวลาซ่อม)</div>
+<div class="err" id="eDnStart">ใส่เวลาเริ่มซ่อม</div>
+</div>
+<div class="card">
+<label class="t" for="dnCause">สาเหตุที่พบ <span class="req dnNeed">*</span></label>
+<textarea id="dnCause" maxlength="300" placeholder="ลูกปืนมอเตอร์แตก ขาดจาระบี"></textarea>
+<div class="err" id="eDnCause"></div>
+<label class="t" for="dnAct" style="margin-top:10px">สิ่งที่แก้ไข <span class="req dnNeed">*</span></label>
+<textarea id="dnAct" maxlength="300" placeholder="เปลี่ยนลูกปืน 6205 2 ตัว อัดจาระบี"></textarea>
+<div class="err" id="eDnAct"></div>
+<div class="hint" id="dnTxtHint"></div>
+</div>
+<div class="card" id="dnGrpCard">
+<label class="t" for="dnGrp">กลุ่มสาเหตุ <span class="req" id="dnGrpReq">*</span></label>
+<select id="dnGrp"><option value="">แตะเพื่อเลือกกลุ่มสาเหตุ</option></select>
+<div class="hint" id="dnGrpHint">เลือกกลุ่มที่ตรงกับสาเหตุหลักมากที่สุด ไม่ต้องจำรหัส</div>
+<div class="err" id="eDnGrp">เลือกกลุ่มสาเหตุ</div>
+</div>
+<div class="card">
+<label class="t">ผลทดสอบหลังซ่อม <span class="req" id="dnTestReq">*</span></label>
+<div class="chips lg" id="dnTest"><span class="chip" data-v="ผ่าน">ผ่าน</span><span class="chip" data-v="ไม่ผ่าน">ไม่ผ่าน</span></div>
+<input type="text" id="dnTestNote" maxlength="150" placeholder="เดินเครื่อง 30 นาที ไม่มีเสียงดัง" style="margin-top:8px">
+<div class="warn hide" id="dnTestWarn">ไม่ผ่าน = บอทบันทึกผลทดสอบไว้ งานยังเปิดอยู่ ซ่อมต่อแล้วกด เสร็จสิ้น ใหม่</div>
+<div class="err" id="eDnTest">เลือกผลทดสอบ</div>
+</div>
+<div class="card">
+<label class="t" for="dnParts">อะไหล่ที่ใช้ (ถ้ามี)</label>
+<input type="text" id="dnParts" maxlength="150" placeholder="Bearing 6205 x2">
+</div>
+<div class="card hide" id="dnPermCard">
+<label class="t">แก้ถาวรหรือชั่วคราว <span class="req">*</span></label>
+<div class="chips lg" id="dnPerm"><span class="chip" data-v="ใช่">ถาวร</span><span class="chip" data-v="ไม่">ชั่วคราว</span></div>
+<div class="hint">ชั่วคราว = ระบบเปิดใบงาน CM ซ่อมถาวรให้อัตโนมัติ</div>
+<div class="err" id="eDnPerm">เลือกถาวร หรือ ชั่วคราว</div>
+</div>
+<div id="dnPicSlot"></div>
+<div class="err" id="eDn"></div>
+<div class="card"><label class="t">ข้อความที่จะส่งเข้ากลุ่ม</label><pre id="dnPv"></pre><div class="hint" id="dnGrpTo"></div></div>
+</section>
 <div id="phView" class="hide" role="dialog" aria-label="ดูรูปขนาดเต็ม">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;padding:10px 12px"><span id="phCap" style="font-size:14px;line-height:1.35"></span><button type="button" id="phClose">ปิด ✕</button></div>
 <div id="phStage" style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0">
@@ -268,7 +321,7 @@ const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ช�
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง
 /* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.9.1 (18 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.9.2 (18 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15 };
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -278,7 +331,8 @@ const TYPES = {
   pj: { title: 'แจ้งสร้าง/ติดตั้ง', send: 'ส่งแจ้งงาน PJ', sym: 'งานที่ต้องการ', ph: 'ติดตั้งราวกันตกที่ชั้นลอย ไลน์ 2 ยาว 6 เมตร', pic: 'รูปหน้างาน *', mcReq: false, due: 'ต้องการใช้งานภายในวันที่ (ไม่บังคับ)' },
   ps: { title: 'แจ้งงานสนับสนุน', send: 'ส่งแจ้งงาน PS', sym: 'รายละเอียดงาน', ph: 'ล้างถังผสมก่อนเปลี่ยนสูตร / เบิกรอกโซ่ 1 ตัว', pic: 'รูปหน้างาน (ถ้ามี)', mcReq: false, due: 'ต้องการให้เสร็จวันที่ (ไม่บังคับ)' },
   pm: { title: 'เปิดงาน PM', send: 'ส่งเปิดงาน PM', sym: 'รายการ PM', ph: 'ตรวจลูกปืน อัดจาระบี เช็คสายพาน', pic: 'รูปก่อนทำ (ถ้ามี)', mcReq: true, due: 'วันที่จะทำ / กำหนดเสร็จ (ไม่บังคับ)' },
-  route: { title: 'บันทึกผล PM เส้นทาง', send: 'ส่งผลเข้ากลุ่ม', sym: '', ph: '', pic: 'รูปเส้นทาง *', mcReq: false } // ABN 2.8
+  route: { title: 'บันทึกผล PM เส้นทาง', send: 'ส่งผลเข้ากลุ่ม', sym: '', ph: '', pic: 'รูปเส้นทาง *', mcReq: false }, // ABN 2.8
+  done: { title: 'บันทึกซ่อมเสร็จ', send: 'ส่งผลซ่อมเข้ากลุ่ม', sym: '', ph: '', pic: 'รูปหลังซ่อม', mcReq: true } // ABN 2.9.2
 };
 // ABN 2.8: ใบงาน PM เส้นทาง (?t=route&wo=WO-xxx)
 const RT = { wo: '', info: null, res: {}, byAll: {}, photoMin: 1 };
@@ -298,6 +352,7 @@ function dueTxt() { const v = $('due').value; if (!v) return ''; const p = v.spl
 
 function buildText() {
   if (type === 'route') return routeText();
+  if (type === 'done') return doneText();
   const mc = mcCode();
   const sym = oneLine($('sym').value);
   let lines;
@@ -353,6 +408,7 @@ function setType(t) {
 
 function refresh() {
   if (type === 'route') { routeRefresh(); return; }
+  if (type === 'done') { doneRefresh(); return; }
   document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
   show('stopBox', type === 'bm' && status() === 'BM');
   $('mcInput').disabled = noMc();
@@ -382,6 +438,7 @@ function setPmMode(on, quiet) {
 
 function validate() {
   if (type === 'route') return routeValidate();
+  if (type === 'done') return doneValidate();
   let ok = true;
   const mc = mcCode();
   let mcErr = '';
@@ -438,7 +495,7 @@ async function loadMachines() {
     if (j.ok && Array.isArray(j.routes)) routes = j.routes; // ABN 2.8.1
     if (j.ok && Array.isArray(j.machines) && j.machines.length) {
       machines = j.machines;
-      if (j.form) { Object.assign(FORM_CFG, j.form); setType(type); } // ABN 2.7
+      if (j.form) { Object.assign(FORM_CFG, j.form); if (['bm', 'pj', 'ps', 'pm'].indexOf(type) >= 0) setType(type); } // ABN 2.7
       $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ (' + machines.length + ' เครื่อง)';
       if (isRt()) setPmMode(true, true);
       drawMcList();
@@ -739,14 +796,14 @@ function resetSend() { $('send').disabled = false; $('send').textContent = TYPES
 async function send() {
   if (!validate()) { refresh(); return; }
   show('fail', false);
-  if (pics.length && !upCode && !(picUpFailed && (type === 'pj' || type === 'route'))) {
+  if (pics.length && !upCode && !(picUpFailed && (type === 'pj' || type === 'route' || type === 'done'))) {
     $('send').disabled = true; $('send').textContent = 'กำลังอัปโหลดรูป…';
     try {
       upCode = await upload();
       refresh();
     } catch (err) {
       resetSend();
-      if (type === 'pj' || type === 'route') { // ABN 2.7 / 2.8: ส่งข้อความได้ แล้วแนบรูปในกลุ่ม (บอทรอรูปก่อนบันทึก)
+      if (type === 'pj' || type === 'route' || type === 'done') { // ABN 2.7 / 2.8 / 2.9.2: ส่งข้อความได้ แล้วแนบรูปในกลุ่ม (บอทรอรูปก่อนบันทึก)
         picUpFailed = true; refresh();
         $('fail').textContent = 'อัปโหลดรูปไม่สำเร็จ: ' + (err && err.message ? err.message : err) +
           ' | กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วกด แนบรูป ใต้ข้อความบอทในกลุ่ม ส่งรูปภายใน 1 นาที (บอทเก็บผลไว้ให้)';
@@ -765,8 +822,8 @@ async function send() {
     const res = await liff.shareTargetPicker([{ type: 'text', text: text }]); // ห้ามใส่ isMultiple:false = จะเหลือแต่รายชื่อเพื่อน ไม่มีกลุ่ม
     if (res) {
       show('f', false); show('bar', false);
-      $('done').innerHTML = '<b>ส่งแล้ว</b><br>' + (type === 'route' ? 'รอบอทตอบผลเส้นทางในกลุ่ม' : 'รอบอทตอบเลข WO ในกลุ่ม') + (pics.length ? ' พร้อมรูป ' + pics.length + ' รูป' : '');
-      show('done', true); show('rt', false);
+      $('done').innerHTML = '<b>ส่งแล้ว</b><br>' + (type === 'route' ? 'รอบอทตอบผลเส้นทางในกลุ่ม' : type === 'done' ? 'รอบอทตอบผลบันทึกในกลุ่ม (ถ้าบอทแจ้งว่ายังไม่บันทึก กดปุ่ม เสร็จสิ้น เปิดฟอร์มใหม่ รูปที่ส่งแล้วไม่ต้องแนบซ้ำ)' : 'รอบอทตอบเลข WO ในกลุ่ม') + (pics.length ? ' พร้อมรูป ' + pics.length + ' รูป' : '');
+      show('done', true); show('rt', false); show('dn', false);
       if (liff.isInClient()) setTimeout(() => liff.closeWindow(), 3000);
     } else {
       resetSend();
@@ -781,10 +838,156 @@ async function send() {
   }
 }
 
+/* ===== ABN 2.9.2: ฟอร์มปิดงาน (?t=done&wo=WO-xxx) ===== */
+const DN = { wo: '', info: null, stop: '', test: '', perm: '' };
+function dnSet(id, val) { document.querySelectorAll('#' + id + ' .chip').forEach(x => x.classList.toggle('on', x.dataset.v === val)); }
+function dnEff() { // ประเภทหลังยืนยันไลน์หยุด: BM <> CM
+  const j = DN.info;
+  if (!j || !j.need || (j.type !== 'BM' && j.type !== 'CM')) return j ? j.type : '';
+  return DN.stop === 'ใช่' ? 'BM' : 'CM';
+}
+function dnGroup() { const c = $('dnGrp').value; return DN.info && c ? DN.info.causes.find(x => x.c === c) : null; }
+function dnTxtErr(t) {
+  const j = DN.info, v = oneLine(t);
+  if (!j.need && !v) return '';
+  if (!v) return 'ต้องกรอก';
+  const k = v.toLowerCase().replace(/\s+/g, '');
+  if (j.minChars > 0 && (k.length < j.minChars || (j.weak || []).indexOf(k) >= 0)) return 'สั้นหรือกว้างเกินไป บอกสิ่งที่พบ / สิ่งที่ทำจริง อย่างน้อย ' + j.minChars + ' ตัวอักษร';
+  return '';
+}
+function doneStart(q) {
+  type = 'done';
+  DN.wo = String(q.get('wo') || '').toUpperCase();
+  $('ttl').textContent = TYPES.done.title; document.title = TYPES.done.title;
+  $('sub').textContent = (DN.wo || '') + ' · กรอกผลซ่อม แนบรูป แล้วส่งเข้ากลุ่ม';
+  $('dnMcSlot').appendChild($('mcCard'));
+  $('dnPicSlot').appendChild($('picCard'));
+  $('send').textContent = TYPES.done.send;
+  $('dnGrpTo').textContent = 'กดส่งแล้วเลือกกลุ่ม "' + GROUP_NAME + '" ข้อความจะส่งในชื่อของคุณ';
+  ['picIn', 'camIn'].forEach(id => $(id).addEventListener('change', e => { addPics(e.target.files); e.target.value = ''; }));
+  $('send').addEventListener('click', send);
+  [['dnStop', 'stop'], ['dnTest', 'test'], ['dnPerm', 'perm']].forEach(([id, key]) => {
+    document.querySelectorAll('#' + id + ' .chip').forEach(c => c.addEventListener('click', () => { DN[key] = c.dataset.v; dnSet(id, DN[key]); refresh(); }));
+  });
+  ['dnCause', 'dnAct', 'dnTestNote', 'dnParts', 'dnStart', 'dnStopAt', 'mcInput'].forEach(id => $(id).addEventListener('input', () => { if (id === 'mcInput') drawMcList(); refresh(); }));
+  $('dnGrp').addEventListener('change', refresh);
+  $('mcChange').addEventListener('click', () => {
+    fixedMc = false; machine = ''; $('mcInput').value = '';
+    show('mcFixed', false); show('mcFree', true); show('noMcBox', false);
+    $('mcHint').textContent = 'พิมพ์แล้วเลือกเครื่องที่ซ่อมจริงจากรายการ';
+    if (!machines) loadMachines();
+    refresh();
+  });
+  if (!/^WO-\d{6}-\d{3}$/.test(DN.wo)) { doneFail('ลิงก์ไม่มีเลขใบงาน เปิดจากปุ่ม เสร็จสิ้น ใต้ข้อความบอท'); return; }
+  loadDone();
+}
+function doneFail(msg) {
+  show('loading', false);
+  const f = $('fail'); f.textContent = msg;
+  const p = document.createElement('div'); p.style.marginTop = '10px';
+  p.textContent = 'บันทึกแบบพิมพ์ในกลุ่มแทนได้: #เสร็จ ' + (DN.wo || 'WO-xxx') + ' แล้วขึ้นบรรทัดใหม่ใส่ ไลน์หยุด: / สาเหตุ: / แก้ไข: / กลุ่มสาเหตุ: (พิมพ์เลขหรือชื่อ ดูรายการ #สาเหตุ) / ผลทดสอบ: ผ่าน …';
+  f.appendChild(p); show('fail', true);
+}
+async function loadDone() {
+  if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { doneFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
+  try {
+    const j = await phPost({ action: 'done', wo: DN.wo });
+    if (!j.ok) throw new Error(j.error || 'โหลดใบงานไม่ได้');
+    doneLoaded(j);
+  } catch (e) { doneFail('เปิดฟอร์มปิดงานไม่ได้: ' + (e && e.message ? e.message : e)); }
+}
+function doneLoaded(j) {
+  j.causes = j.causes || [];
+  DN.info = j;
+  $('dnWo').textContent = j.wo + ' · ' + j.type + (j.pr ? ' ' + j.pr : '');
+  $('dnInfo').textContent = [j.reporter ? 'แจ้งโดย ' + j.reporter + (j.reported ? ' ' + j.reported : '') : '', j.tech ? 'ช่าง ' + j.tech : '', j.status].filter(Boolean).join(' · ');
+  $('dnSym').textContent = 'อาการที่แจ้ง: ' + (j.sym || '-');
+  machine = j.mc || ''; machineName = j.mcName || ''; fixedMc = true;
+  $('mcLbl').textContent = 'เครื่องที่ซ่อม';
+  $('mcCode').textContent = j.mc || '-'; $('mcName').textContent = j.mcName || '';
+  show('mcFixed', true); show('mcFree', false); show('mcChange', true);
+  DN.stop = j.stop ? 'ใช่' : 'ไม่'; dnSet('dnStop', DN.stop);
+  $('dnStopHint').textContent = 'ตอนแจ้ง: ' + (j.stop ? 'ไลน์หยุด' + (j.stopAt ? ' ตั้งแต่ ' + j.stopAt : '') : 'ไลน์ไม่หยุด') + ' · เปลี่ยน = ระบบเปลี่ยน BM / CM ให้';
+  show('dnStopCard', j.need);
+  show('dnStartCard', !!j.startReq);
+  document.querySelectorAll('.dnNeed').forEach(x => x.classList.toggle('hide', !j.need));
+  $('dnTxtHint').textContent = j.need && j.minChars > 0 ? 'อย่างน้อย ' + j.minChars + ' ตัวอักษร ห้ามใช้คำกว้าง ๆ เช่น ซ่อมแล้ว / เรียบร้อย' : '';
+  const sel = $('dnGrp');
+  j.causes.forEach(x => { const o = document.createElement('option'); o.value = x.c; o.textContent = x.c + ' – ' + x.n; sel.appendChild(o); });
+  show('dnGrpCard', j.causes.length > 0);
+  $('dnGrpReq').classList.toggle('hide', !j.causeReq);
+  $('dnTestReq').classList.toggle('hide', !j.testReq);
+  $('dnParts').value = j.parts || '';
+  const need = j.photoReq ? Math.max(0, (Number(j.photoMin) || 0) - (Number(j.photos) || 0)) : 0;
+  $('picLbl').textContent = need > 0 ? 'รูปหลังซ่อม (อย่างน้อย ' + need + ' รูป) *' : 'รูปหลังซ่อม (ถ้ามี)' + (Number(j.photos) > 0 ? ' · ใบงานมีรูปหลักฐานแล้ว ' + j.photos + ' รูป' : '');
+  show('loading', false); show('dn', true); show('bar', true);
+  refresh();
+}
+function doneText() {
+  const j = DN.info;
+  if (!j) return '';
+  const L = ['#เสร็จ ' + j.wo];
+  const mc = fixedMc ? (j.mc || '') : mcCode();
+  if (mc) L.push('เครื่อง: ' + mc);
+  if (j.need) {
+    L.push('ไลน์หยุด: ' + DN.stop);
+    if (DN.stop === 'ใช่' && !j.stop && $('dnStopAt').value) L.push('เวลาหยุด: ' + $('dnStopAt').value);
+  }
+  if (j.startReq && $('dnStart').value) L.push('เริ่มซ่อม: ' + $('dnStart').value);
+  const cause = oneLine($('dnCause').value), act = oneLine($('dnAct').value);
+  if (cause) L.push('สาเหตุ: ' + cause);
+  if (act) L.push('แก้ไข: ' + act);
+  const g = dnGroup();
+  if (g) L.push('กลุ่มสาเหตุ: ' + g.c + ' - ' + g.n);
+  const note = oneLine($('dnTestNote').value);
+  if (DN.test) L.push('ผลทดสอบ: ' + DN.test + (note ? ' ' + note : ''));
+  const parts = oneLine($('dnParts').value);
+  if (parts) L.push('อะไหล่: ' + parts);
+  if (dnEff() === 'BM' && DN.perm) L.push('ถาวร: ' + DN.perm);
+  if (pics.length && !(picUpFailed && !upCode)) L.push('รูปแนบ: ' + pics.length + ' รูป (' + (upCode || 'รหัสหลังอัปโหลด') + ')');
+  return L.join('\n');
+}
+function doneRefresh() {
+  const j = DN.info;
+  if (!j) return;
+  show('dnStopAtBox', j.need && DN.stop === 'ใช่' && !j.stop);
+  show('dnPermCard', dnEff() === 'BM');
+  show('dnTestWarn', DN.test === 'ไม่ผ่าน');
+  const g = dnGroup();
+  $('dnGrpHint').textContent = g ? (g.d || g.n) : 'เลือกกลุ่มที่ตรงกับสาเหตุหลักมากที่สุด ไม่ต้องจำรหัส';
+  ['eDnStart', 'eDnCause', 'eDnAct', 'eDnGrp', 'eDnTest', 'eDnPerm', 'ePic', 'eMc', 'eDn'].forEach(id => { $(id).style.display = 'none'; });
+  if (DN.tried) doneValidate(); // กดส่งแล้วครั้งหนึ่ง: แสดงช่องที่ยังขาดตามที่กรอกล่าสุด
+  $('dnPv').textContent = doneText();
+}
+function doneValidate() {
+  const j = DN.info;
+  if (!j) return false;
+  DN.tried = true;
+  const errs = [];
+  const bad = (id, msg, label) => { if (msg) $(id).textContent = msg; $(id).style.display = 'block'; errs.push(label); };
+  if (!fixedMc) {
+    const mc = mcCode();
+    if (!mc) bad('eMc', 'เลือกเครื่องที่ซ่อมจริง', 'เครื่อง');
+    else if (!knownMc(mc)) bad('eMc', 'ไม่พบรหัส ' + mc + ' ในรายชื่อเครื่อง เลือกจากรายการ', 'เครื่อง');
+  }
+  if (j.startReq && !$('dnStart').value) bad('eDnStart', '', 'เวลาเริ่มซ่อม');
+  const ce = dnTxtErr($('dnCause').value), ae = dnTxtErr($('dnAct').value);
+  if (ce) bad('eDnCause', 'สาเหตุ: ' + ce, 'สาเหตุ');
+  if (ae) bad('eDnAct', 'แก้ไข: ' + ae, 'แก้ไข');
+  if (j.causeReq && j.causes.length && !$('dnGrp').value) bad('eDnGrp', '', 'กลุ่มสาเหตุ');
+  if (j.testReq && !DN.test) bad('eDnTest', '', 'ผลทดสอบ');
+  if (dnEff() === 'BM' && !DN.perm) bad('eDnPerm', '', 'ถาวร / ชั่วคราว');
+  const need = j.photoReq ? Math.max(0, (Number(j.photoMin) || 0) - (Number(j.photos) || 0)) : 0;
+  if (need > pics.length && !picUpFailed) bad('ePic', 'แนบรูปหลังซ่อมอย่างน้อย ' + need + ' รูป', 'รูปหลังซ่อม');
+  if (errs.length) bad('eDn', 'ยังไม่ครบ: ' + errs.join(', '), '');
+  return !errs.length;
+}
+
 function start() {
   const q = new URLSearchParams(location.search);
   if (String(q.get('t') || '').toLowerCase() === 'route') { routeStart(q); return; } // ABN 2.8
   if (String(q.get('t') || '').toLowerCase() === 'photo') { photoStart(q); return; } // ABN 2.9.1
+  if (String(q.get('t') || '').toLowerCase() === 'done') { doneStart(q); return; } // ABN 2.9.2
   machine = oneLine(q.get('m') || '').toUpperCase();
   machineName = oneLine(q.get('n') || '');
   fixedMc = !!machine;
