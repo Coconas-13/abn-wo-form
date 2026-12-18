@@ -40,6 +40,12 @@ pre{margin:0;white-space:pre-wrap;font:inherit;font-size:14px;background:var(--b
 .ok{background:var(--tealt);color:#134E4A}
 .bad{background:#FDECEC;color:var(--red)}
 .hide{display:none!important}
+.phGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.phTh{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#E5E9EE;border:0;padding:0;cursor:pointer;font:inherit;color:#4A5866;font-size:12px}
+.phTh img{width:100%;height:100%;object-fit:cover;display:block}
+.phTh span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 4px;text-align:left}
+#phView{position:fixed;inset:0;background:rgba(10,14,20,.98);z-index:50;display:flex;flex-direction:column}
+#phView button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 14px;white-space:nowrap;flex:none}
 .pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .pic{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg)}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
@@ -231,6 +237,18 @@ setTimeout(function () {
 <div class="card"><label class="t">ข้อความที่จะส่งเข้ากลุ่ม</label><pre id="rtPv"></pre><div class="hint" id="rtGrp"></div></div>
 </section>
 
+<section id="ph" class="hide" style="display:flex;flex-direction:column;gap:14px">
+<div class="card"><div id="phWo" style="font-weight:700;font-size:17px"></div><div id="phInfo" class="hint" style="margin-top:4px"></div></div>
+<div id="phList" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+<div id="phView" class="hide" role="dialog" aria-label="ดูรูปขนาดเต็ม">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;padding:10px 12px"><span id="phCap" style="font-size:14px;line-height:1.35"></span><button type="button" id="phClose">ปิด ✕</button></div>
+<div id="phStage" style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0">
+<img id="phImg" alt="รูปของงาน" style="max-width:100%;max-height:100%;object-fit:contain">
+<div id="phMsg" class="hide" style="position:absolute;color:#fff;font-size:14px;background:rgba(0,0,0,.5);padding:8px 12px;border-radius:10px">กำลังโหลดรูป…</div>
+</div>
+<div style="display:flex;justify-content:space-between;padding:10px 12px 18px"><button type="button" id="phPrev" aria-label="รูปก่อนหน้า">‹ ก่อนหน้า</button><button type="button" id="phNext" aria-label="รูปถัดไป">ถัดไป ›</button></div>
+</div>
 <div id="done" class="msg ok hide"></div>
 <div id="fail" class="msg bad hide"></div>
 <div id="fallback" class="card hide">
@@ -250,7 +268,7 @@ const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ช�
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง
 /* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.8.1 (17 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.9.1 (18 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15 };
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -446,6 +464,93 @@ function routeStart(q) {
   });
   if (!/^WO-\d{6}-\d{3}$/.test(RT.wo)) { routeFail('ลิงก์ไม่มีเลขใบงาน (wo=WO-xxx) เปิดจากปุ่ม บันทึกผลเส้นทาง ใต้ข้อความบอท'); return; }
   loadRoute();
+}
+
+// ---------- ABN 2.9.1: ดูรูปของงาน (?t=photo&wo=WO-xxx) ----------
+const PH = { wo: '', items: [], idx: 0, full: {} };
+const PH_LABEL = { before: 'ตอนแจ้ง / ก่อนซ่อม', after: 'หลักฐาน / หลังซ่อม', other: 'รูปอื่น' };
+function photoStart(q) {
+  type = 'photo';
+  PH.wo = String(q.get('wo') || '').toUpperCase();
+  $('ttl').textContent = 'รูปของงาน'; document.title = 'รูปของงาน';
+  $('sub').textContent = PH.wo || 'ดูรูปก่อน / หลังซ่อม';
+  $('phClose').addEventListener('click', phClose);
+  $('phPrev').addEventListener('click', () => phGo(-1));
+  $('phNext').addEventListener('click', () => phGo(1));
+  let x0 = null;
+  $('phStage').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  $('phStage').addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) phGo(dx < 0 ? 1 : -1); });
+  if (!/^WO-\d{6}-\d{3}$/.test(PH.wo)) { photoFail('ลิงก์ไม่มีเลขใบงาน เปิดจากลิงก์ ดูรูป ในข้อความบอท หรือพิมพ์ #ดูรูป WO-xxx ในกลุ่ม'); return; }
+  loadPhotos();
+}
+function photoFail(msg) { show('loading', false); $('fail').textContent = msg; show('fail', true); }
+async function phPost(body) {
+  const idToken = liff.getIDToken();
+  if (!idToken) throw new Error('ไม่มี ID token เปิดลิงก์ใหม่จากแอป LINE');
+  const res = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ idToken: idToken }, body)) });
+  return res.json();
+}
+async function loadPhotos() {
+  if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { photoFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
+  try {
+    const j = await phPost({ action: 'photos', wo: PH.wo });
+    if (!j.ok) throw new Error(j.error || 'โหลดรูปไม่ได้');
+    photosLoaded(j);
+  } catch (e) { photoFail('เปิดรูปไม่ได้: ' + (e && e.message ? e.message : e)); }
+}
+function photosLoaded(j) {
+  PH.items = j.items || [];
+  $('phWo').textContent = j.wo + ' · ' + j.type + (j.pr ? ' ' + j.pr : '') + ' · ' + (j.code || '-');
+  $('phInfo').textContent = [j.name, j.symptom, j.status, j.tech ? 'ช่าง ' + j.tech : ''].filter(Boolean).join(' · ');
+  const L = $('phList'); L.innerHTML = '';
+  if (!PH.items.length) {
+    const c = document.createElement('div'); c.className = 'card';
+    c.textContent = 'ใบงานนี้ยังไม่มีรูป' + (j.waiver ? ' (ยกเว้นรูป: ' + j.waiver + ')' : '');
+    L.appendChild(c);
+  }
+  ['before', 'after', 'other'].forEach(k => {
+    const its = PH.items.map((x, i) => Object.assign({ i: i }, x)).filter(x => x.k === k);
+    if (!its.length) return;
+    const c = document.createElement('div'); c.className = 'card';
+    const h = document.createElement('div'); h.style.cssText = 'font-weight:700;font-size:15px';
+    h.textContent = PH_LABEL[k] + ' (' + its.length + ')';
+    const g = document.createElement('div'); g.className = 'phGrid';
+    its.forEach(x => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'phTh';
+      b.setAttribute('aria-label', PH_LABEL[k] + ' รูปที่ ' + (x.i + 1));
+      if (x.thumb) { const im = document.createElement('img'); im.alt = ''; im.src = 'data:' + (x.mime || 'image/png') + ';base64,' + x.thumb; b.appendChild(im); }
+      else b.appendChild(document.createTextNode('แตะเพื่อดู'));
+      if (x.t) { const s = document.createElement('span'); s.textContent = x.t; b.appendChild(s); }
+      b.addEventListener('click', () => phOpen(x.i));
+      g.appendChild(b);
+    });
+    c.appendChild(h); c.appendChild(g); L.appendChild(c);
+  });
+  if (Number(j.total) > PH.items.length) {
+    const n = document.createElement('div'); n.className = 'hint'; n.textContent = 'แสดง ' + PH.items.length + ' จาก ' + j.total + ' รูป';
+    L.appendChild(n);
+  }
+  show('loading', false); show('ph', true);
+}
+function phOpen(i) { PH.idx = i; show('phView', true); phShow(); }
+function phClose() { show('phView', false); }
+function phGo(d) { const n = PH.items.length; if (n < 2) return; PH.idx = (PH.idx + d + n) % n; phShow(); }
+async function phShow() {
+  const i = PH.idx, it = PH.items[i];
+  if (!it) return;
+  $('phCap').textContent = (i + 1) + '/' + PH.items.length + ' · ' + PH_LABEL[it.k] + (it.t ? ' · ' + it.t : '') + (it.by ? ' · ' + it.by : '');
+  show('phPrev', PH.items.length > 1); show('phNext', PH.items.length > 1);
+  if (PH.full[it.id]) { $('phImg').src = PH.full[it.id]; show('phImg', true); show('phMsg', false); return; }
+  if (it.thumb) { $('phImg').src = 'data:' + (it.mime || 'image/png') + ';base64,' + it.thumb; show('phImg', true); }
+  else { $('phImg').removeAttribute('src'); show('phImg', false); }
+  $('phMsg').textContent = 'กำลังโหลดรูปเต็ม…'; show('phMsg', true);
+  try {
+    const j = await phPost({ action: 'photo', wo: PH.wo, id: it.id });
+    if (!j.ok) throw new Error(j.error || 'โหลดรูปไม่ได้');
+    PH.full[it.id] = 'data:' + (j.mime || 'image/jpeg') + ';base64,' + j.data;
+    if (PH.idx === i) { $('phImg').src = PH.full[it.id]; show('phImg', true); show('phMsg', false); }
+  } catch (e) { if (PH.idx === i) $('phMsg').textContent = 'โหลดรูปเต็มไม่ได้: ' + (e && e.message ? e.message : e); }
 }
 
 function routeFail(msg) {
@@ -679,6 +784,7 @@ async function send() {
 function start() {
   const q = new URLSearchParams(location.search);
   if (String(q.get('t') || '').toLowerCase() === 'route') { routeStart(q); return; } // ABN 2.8
+  if (String(q.get('t') || '').toLowerCase() === 'photo') { photoStart(q); return; } // ABN 2.9.1
   machine = oneLine(q.get('m') || '').toUpperCase();
   machineName = oneLine(q.get('n') || '');
   fixedMc = !!machine;
