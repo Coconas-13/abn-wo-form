@@ -284,6 +284,13 @@ setTimeout(function () {
 <label class="t" for="dnParts">อะไหล่ที่ใช้ (ถ้ามี)</label>
 <input type="text" id="dnParts" maxlength="150" placeholder="Bearing 6205 x2">
 </div>
+<div class="card hide" id="dnExtCard">
+<label class="t" for="dnCost">ค่าใช้จ่ายภายนอก (บาท)</label>
+<div class="hint" id="dnExtInfo" style="margin:0 0 8px"></div>
+<input type="text" id="dnCost" inputmode="decimal" maxlength="15" placeholder="12500">
+<div class="hint">ยอดรวมทั้งงาน · ยังไม่ทราบ เว้นว่าง แล้วเพิ่มทีหลังด้วย #ค่าใช้จ่าย</div>
+<div class="err" id="eDnCost">ใส่เป็นตัวเลข เช่น 12500</div>
+</div>
 <div class="card hide" id="dnPermCard">
 <label class="t">แก้ถาวรหรือชั่วคราว <span class="req">*</span></label>
 <div class="chips lg" id="dnPerm"><span class="chip" data-v="ใช่">ถาวร</span><span class="chip" data-v="ไม่">ชั่วคราว</span></div>
@@ -321,7 +328,7 @@ const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ช�
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง
 /* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.9.2 (18 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.9.3 (18 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15 };
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -846,6 +853,7 @@ function dnEff() { // ประเภทหลังยืนยันไลน�
   if (!j || !j.need || (j.type !== 'BM' && j.type !== 'CM')) return j ? j.type : '';
   return DN.stop === 'ใช่' ? 'BM' : 'CM';
 }
+function dnCostVal() { return oneLine($('dnCost').value).replace(/,/g, '').replace(/บาท/g, '').trim(); }
 function dnGroup() { const c = $('dnGrp').value; return DN.info && c ? DN.info.causes.find(x => x.c === c) : null; }
 function dnTxtErr(t) {
   const j = DN.info, v = oneLine(t);
@@ -869,7 +877,7 @@ function doneStart(q) {
   [['dnStop', 'stop'], ['dnTest', 'test'], ['dnPerm', 'perm']].forEach(([id, key]) => {
     document.querySelectorAll('#' + id + ' .chip').forEach(c => c.addEventListener('click', () => { DN[key] = c.dataset.v; dnSet(id, DN[key]); refresh(); }));
   });
-  ['dnCause', 'dnAct', 'dnTestNote', 'dnParts', 'dnStart', 'dnStopAt', 'mcInput'].forEach(id => $(id).addEventListener('input', () => { if (id === 'mcInput') drawMcList(); refresh(); }));
+  ['dnCause', 'dnAct', 'dnTestNote', 'dnParts', 'dnStart', 'dnStopAt', 'mcInput', 'dnCost'].forEach(id => $(id).addEventListener('input', () => { if (id === 'mcInput') drawMcList(); refresh(); }));
   $('dnGrp').addEventListener('change', refresh);
   $('mcChange').addEventListener('click', () => {
     fixedMc = false; machine = ''; $('mcInput').value = '';
@@ -918,6 +926,11 @@ function doneLoaded(j) {
   $('dnGrpReq').classList.toggle('hide', !j.causeReq);
   $('dnTestReq').classList.toggle('hide', !j.testReq);
   $('dnParts').value = j.parts || '';
+  show('dnExtCard', !!j.ext); // ABN 2.9.3: งานภายนอก
+  if (j.ext) {
+    $('dnExtInfo').textContent = [j.ext.type, j.ext.vendor ? 'ผู้รับงาน ' + j.ext.vendor : '', j.ext.item].filter(Boolean).join(' · ');
+    if (Number(j.ext.cost) > 0) $('dnCost').value = String(j.ext.cost);
+  }
   const need = j.photoReq ? Math.max(0, (Number(j.photoMin) || 0) - (Number(j.photos) || 0)) : 0;
   $('picLbl').textContent = need > 0 ? 'รูปหลังซ่อม (อย่างน้อย ' + need + ' รูป) *' : 'รูปหลังซ่อม (ถ้ามี)' + (Number(j.photos) > 0 ? ' · ใบงานมีรูปหลักฐานแล้ว ' + j.photos + ' รูป' : '');
   show('loading', false); show('dn', true); show('bar', true);
@@ -943,6 +956,8 @@ function doneText() {
   if (DN.test) L.push('ผลทดสอบ: ' + DN.test + (note ? ' ' + note : ''));
   const parts = oneLine($('dnParts').value);
   if (parts) L.push('อะไหล่: ' + parts);
+  const cost = dnCostVal();
+  if (j.ext && cost) L.push('ค่าใช้จ่าย: ' + cost);
   if (dnEff() === 'BM' && DN.perm) L.push('ถาวร: ' + DN.perm);
   if (pics.length && !(picUpFailed && !upCode)) L.push('รูปแนบ: ' + pics.length + ' รูป (' + (upCode || 'รหัสหลังอัปโหลด') + ')');
   return L.join('\n');
@@ -955,7 +970,7 @@ function doneRefresh() {
   show('dnTestWarn', DN.test === 'ไม่ผ่าน');
   const g = dnGroup();
   $('dnGrpHint').textContent = g ? (g.d || g.n) : 'เลือกกลุ่มที่ตรงกับสาเหตุหลักมากที่สุด ไม่ต้องจำรหัส';
-  ['eDnStart', 'eDnCause', 'eDnAct', 'eDnGrp', 'eDnTest', 'eDnPerm', 'ePic', 'eMc', 'eDn'].forEach(id => { $(id).style.display = 'none'; });
+  ['eDnStart', 'eDnCause', 'eDnAct', 'eDnGrp', 'eDnTest', 'eDnPerm', 'eDnCost', 'ePic', 'eMc', 'eDn'].forEach(id => { $(id).style.display = 'none'; });
   if (DN.tried) doneValidate(); // กดส่งแล้วครั้งหนึ่ง: แสดงช่องที่ยังขาดตามที่กรอกล่าสุด
   $('dnPv').textContent = doneText();
 }
@@ -977,6 +992,7 @@ function doneValidate() {
   if (j.causeReq && j.causes.length && !$('dnGrp').value) bad('eDnGrp', '', 'กลุ่มสาเหตุ');
   if (j.testReq && !DN.test) bad('eDnTest', '', 'ผลทดสอบ');
   if (dnEff() === 'BM' && !DN.perm) bad('eDnPerm', '', 'ถาวร / ชั่วคราว');
+  if (j.ext && dnCostVal() && !/^\d+(\.\d+)?$/.test(dnCostVal())) bad('eDnCost', '', 'ค่าใช้จ่าย');
   const need = j.photoReq ? Math.max(0, (Number(j.photoMin) || 0) - (Number(j.photos) || 0)) : 0;
   if (need > pics.length && !picUpFailed) bad('ePic', 'แนบรูปหลังซ่อมอย่างน้อย ' + need + ' รูป', 'รูปหลังซ่อม');
   if (errs.length) bad('eDn', 'ยังไม่ครบ: ' + errs.join(', '), '');
