@@ -40,6 +40,12 @@ pre{margin:0;white-space:pre-wrap;font:inherit;font-size:14px;background:var(--b
 .ok{background:var(--tealt);color:#134E4A}
 .bad{background:#FDECEC;color:var(--red)}
 .hide{display:none!important}
+/* ABN 2.9.4: หน้าดูรายงาน */
+#rpPages{display:flex;flex-direction:column;gap:10px;overflow-x:auto}
+#rpPages canvas{display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);border-radius:4px}
+.rpNav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+.rpNav button{font:inherit;font-size:14px;padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--navy)}
+.rpNav button:disabled{color:#B8C2CC}
 .phGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .phTh{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#E5E9EE;border:0;padding:0;cursor:pointer;font:inherit;color:#4A5866;font-size:12px}
 .phTh img{width:100%;height:100%;object-fit:cover;display:block}
@@ -243,6 +249,13 @@ setTimeout(function () {
 <div class="card"><div id="phWo" style="font-weight:700;font-size:17px"></div><div id="phInfo" class="hint" style="margin-top:4px"></div></div>
 <div id="phList" style="display:flex;flex-direction:column;gap:14px"></div>
 </section>
+<section id="rp" class="hide" style="display:flex;flex-direction:column;gap:12px">
+<div class="card"><div id="rpTitle" style="font-weight:700;font-size:17px"></div><div id="rpPeriod" class="hint" style="margin-top:4px"></div>
+<div class="rpNav"><button type="button" id="rpPrev">‹ วันก่อน</button><button type="button" id="rpZoom">ขยาย</button><button type="button" id="rpNext">วันถัดไป ›</button></div></div>
+<div id="rpMsg" class="msg hide"></div>
+<div id="rpPages"></div>
+<a id="rpFile" class="hint hide" style="text-align:center" download>เปิดเป็นไฟล์ PDF</a>
+</section>
 <section id="dn" class="hide" style="display:flex;flex-direction:column;gap:14px">
 <div class="card"><div class="mc" id="dnWo"></div><div class="mcn" id="dnInfo"></div><pre id="dnSym" style="margin-top:8px"></pre></div>
 <div id="dnMcSlot"></div>
@@ -328,7 +341,7 @@ const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ช�
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง
 /* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.9.3 (18 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.9.4 (21 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15 };
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -615,6 +628,81 @@ async function phShow() {
     PH.full[it.id] = 'data:' + (j.mime || 'image/jpeg') + ';base64,' + j.data;
     if (PH.idx === i) { $('phImg').src = PH.full[it.id]; show('phImg', true); show('phMsg', false); }
   } catch (e) { if (PH.idx === i) $('phMsg').textContent = 'โหลดรูปเต็มไม่ได้: ' + (e && e.message ? e.message : e); }
+}
+
+// ===== ABN 2.9.4: หน้าดูรายงานประจำวัน (?t=report&d=yyyy-MM-dd) — ตรวจสิทธิ์จาก LINE ไม่ต้องล็อกอิน Google =====
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const RP = { d: '', bytes: null, zoom: 1, nav: {}, busy: false };
+function reportStart(q) {
+  type = 'report';
+  RP.d = /^\d{4}-\d{2}-\d{2}$/.test(String(q.get('d') || '')) ? String(q.get('d')) : '';
+  $('ttl').textContent = 'รายงานประจำวัน'; document.title = 'รายงานประจำวัน';
+  $('sub').textContent = 'แผนกวิศวกรรม';
+  $('rpPrev').addEventListener('click', () => { if (RP.nav.prev) loadReport(RP.nav.prev); });
+  $('rpNext').addEventListener('click', () => { if (RP.nav.next) loadReport(RP.nav.next); });
+  $('rpZoom').addEventListener('click', () => { RP.zoom = RP.zoom === 1 ? 2 : 1; $('rpZoom').textContent = RP.zoom === 1 ? 'ขยาย' : 'ย่อ'; if (RP.bytes) drawReport(); });
+  if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { photoFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
+  show('loading', false); show('rp', true);
+  loadReport(RP.d);
+}
+function rpMsg(t, bad) { const m = $('rpMsg'); m.textContent = t; m.className = 'msg ' + (bad ? 'bad' : 'ok'); show('rpMsg', !!t); }
+function rpNav(j) {
+  RP.nav = j.nav || {};
+  $('rpPrev').disabled = !RP.nav.prev; $('rpNext').disabled = !RP.nav.next;
+  if (j.title) $('rpTitle').textContent = j.title;
+  if (j.period) $('rpPeriod').textContent = 'ข้อมูล ' + j.period;
+}
+async function loadReport(d) {
+  if (RP.busy) return;
+  RP.busy = true; RP.bytes = null; $('rpPages').innerHTML = ''; show('rpFile', false);
+  rpMsg('กำลังโหลดรายงาน…');
+  try {
+    const j = await phPost({ action: 'report', d: d || '' });
+    rpNav(j);
+    if (!j.ok) { rpMsg(j.error || 'เปิดรายงานไม่ได้', !j.missing); return; }
+    RP.d = j.d;
+    try { history.replaceState(null, '', location.pathname + '?t=report&d=' + j.d); } catch (e) { /* ไม่เป็นไร */ }
+    const bin = atob(j.data); const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    RP.bytes = u;
+    try { const url = URL.createObjectURL(new Blob([u], { type: 'application/pdf' })); $('rpFile').href = url; $('rpFile').setAttribute('download', j.name || 'report.pdf'); show('rpFile', true); } catch (e) { /* ไม่มี Blob URL */ }
+    await drawReport();
+  } catch (e) {
+    rpMsg('เปิดรายงานไม่ได้: ' + (e && e.message ? e.message : e), true);
+  } finally { RP.busy = false; }
+}
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js';
+    sc.onload = () => { if (!window.pdfjsLib) { no(new Error('โหลดตัวแสดง PDF ไม่ได้')); return; } window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+    sc.onerror = () => no(new Error('โหลดตัวแสดง PDF ไม่ได้ ตรวจอินเทอร์เน็ต'));
+    document.head.appendChild(sc);
+  });
+}
+async function drawReport() {
+  const box = $('rpPages'); box.innerHTML = '';
+  rpMsg('กำลังแสดงรายงาน…');
+  try {
+    const lib = await loadPdfJs();
+    const pdf = await lib.getDocument({ data: RP.bytes.slice(0) }).promise;
+    const cssW = Math.max(280, (box.clientWidth || window.innerWidth - 32)) * RP.zoom;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const page = await pdf.getPage(n);
+      const v1 = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: cssW / v1.width * dpr });
+      const c = document.createElement('canvas');
+      c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      c.style.width = Math.round(cssW) + 'px'; c.style.height = Math.round(vp.height / dpr) + 'px';
+      c.setAttribute('aria-label', 'รายงานหน้า ' + n);
+      box.appendChild(c);
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+    rpMsg('');
+  } catch (e) {
+    rpMsg('แสดงรายงานในหน้านี้ไม่ได้: ' + (e && e.message ? e.message : e) + ' · กด เปิดเป็นไฟล์ PDF ด้านล่าง', true);
+  }
 }
 
 function routeFail(msg) {
@@ -1004,6 +1092,7 @@ function start() {
   if (String(q.get('t') || '').toLowerCase() === 'route') { routeStart(q); return; } // ABN 2.8
   if (String(q.get('t') || '').toLowerCase() === 'photo') { photoStart(q); return; } // ABN 2.9.1
   if (String(q.get('t') || '').toLowerCase() === 'done') { doneStart(q); return; } // ABN 2.9.2
+  if (String(q.get('t') || '').toLowerCase() === 'report') { reportStart(q); return; } // ABN 2.9.4
   machine = oneLine(q.get('m') || '').toUpperCase();
   machineName = oneLine(q.get('n') || '');
   fixedMc = !!machine;
