@@ -325,10 +325,9 @@ setTimeout(function () {
 /* ===== ตั้งค่า (แก้ 3 บรรทัดนี้) ===== */
 const LIFF_ID = '2013176204-gWhSfjhB';   // จาก LINE Developers > LIFF
 const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ชื่อกลุ่ม LINE ที่มีบอท (ใช้แสดงคำแนะนำ)
-const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง
-/* ================================== */
+const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง/* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.9.3 (18 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.9.3a (22 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15 };
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -345,6 +344,32 @@ const TYPES = {
 const RT = { wo: '', info: null, res: {}, byAll: {}, photoMin: 1 };
 
 const $ = id => document.getElementById(id);
+// ABN 2.9.3a: ID token หมดอายุเมื่อเปิดลิงก์ในเบราว์เซอร์ (LINE บนคอม / เปิดลิงก์ค้างไว้นาน)
+// LIFF ในเบราว์เซอร์เก็บ token เดิมไว้ ไม่ต่ออายุเอง → ตรวจวันหมดอายุก่อนใช้ หมดแล้วออกจากระบบแล้วเข้าใหม่ 1 ครั้งอัตโนมัติ
+const RELOGIN_KEY = 'abnRelogin';
+function reLogin() {
+  try {
+    if (liff.isInClient && liff.isInClient()) return false; // ในแอป LINE ใช้ปุ่มเปิดใหม่แทน
+    const last = Number(sessionStorage.getItem(RELOGIN_KEY) || 0);
+    if (Date.now() - last < 2 * 60 * 1000) return false; // เพิ่งลองไป กันวนซ้ำ
+    sessionStorage.setItem(RELOGIN_KEY, String(Date.now()));
+    liff.logout();
+    liff.login({ redirectUri: location.href });
+    return true;
+  } catch (e) { return false; }
+}
+function idTok() {
+  const t = liff.getIDToken();
+  let exp = 0;
+  try { const d = liff.getDecodedIDToken(); exp = d && d.exp ? d.exp * 1000 : 0; } catch (e) { exp = 0; }
+  if (t && (!exp || exp > Date.now() + 60 * 1000)) return t;
+  if (reLogin()) throw new Error('กำลังเข้าสู่ระบบ LINE ใหม่…');
+  return t;
+}
+function tokErr(j) { // ระบบตอบว่า token ใช้ไม่ได้ → เข้าสู่ระบบใหม่อัตโนมัติ
+  if (j && !j.ok && /ID token/.test(String(j.error || '')) && reLogin()) throw new Error('กำลังเข้าสู่ระบบ LINE ใหม่…');
+}
+
 let type = 'bm', machine = '', machineName = '', fixedMc = false, safety = '', psKind = '';
 let pics = [], upCode = '', machines = null; // machines = รายชื่อจากชีต Machines (null = ยังโหลดไม่ได้)
 let pmRoute = false, pmRouteKeep = false, routes = null; // ABN 2.8.1: เปิด PM ทั้งเส้นทาง · routes = [{id, n, k}] จากชีต PM_Route
@@ -494,7 +519,7 @@ function drawMcList() {
 async function loadMachines() {
   if (fixedMc || !/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) return;
   try {
-    const idToken = liff.getIDToken();
+    const idToken = idTok();
     if (!idToken) return;
     const res = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'machines', idToken: idToken }) });
@@ -549,7 +574,7 @@ function photoStart(q) {
 }
 function photoFail(msg) { show('loading', false); $('fail').textContent = msg; show('fail', true); }
 async function phPost(body) {
-  const idToken = liff.getIDToken();
+  const idToken = idTok();
   if (!idToken) throw new Error('ไม่มี ID token เปิดลิงก์ใหม่จากแอป LINE');
   const res = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(Object.assign({ idToken: idToken }, body)) });
@@ -559,6 +584,7 @@ async function loadPhotos() {
   if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { photoFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
   try {
     const j = await phPost({ action: 'photos', wo: PH.wo });
+    tokErr(j);
     if (!j.ok) throw new Error(j.error || 'โหลดรูปไม่ได้');
     photosLoaded(j);
   } catch (e) { photoFail('เปิดรูปไม่ได้: ' + (e && e.message ? e.message : e)); }
@@ -611,6 +637,7 @@ async function phShow() {
   $('phMsg').textContent = 'กำลังโหลดรูปเต็ม…'; show('phMsg', true);
   try {
     const j = await phPost({ action: 'photo', wo: PH.wo, id: it.id });
+    tokErr(j);
     if (!j.ok) throw new Error(j.error || 'โหลดรูปไม่ได้');
     PH.full[it.id] = 'data:' + (j.mime || 'image/jpeg') + ';base64,' + j.data;
     if (PH.idx === i) { $('phImg').src = PH.full[it.id]; show('phImg', true); show('phMsg', false); }
@@ -627,11 +654,12 @@ function routeFail(msg) {
 async function loadRoute() {
   if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { routeFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
   try {
-    const idToken = liff.getIDToken();
+    const idToken = idTok();
     if (!idToken) throw new Error('ไม่มี ID token (ตรวจ scope openid ของ LIFF หรือเปิดฟอร์มใหม่)');
     const res = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'route', idToken: idToken, wo: RT.wo }) });
     const j = await res.json();
+    tokErr(j);
     if (!j.ok) throw new Error(j.error || 'โหลดรายการเครื่องไม่ได้');
     routeLoaded(j);
   } catch (e) { routeFail('โหลดใบงานเส้นทางไม่ได้: ' + (e && e.message ? e.message : e)); }
@@ -787,13 +815,14 @@ async function addPics(files) {
 
 async function upload() {
   if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) throw new Error('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม');
-  const idToken = liff.getIDToken();
+  const idToken = idTok();
   if (!idToken) throw new Error('ยังไม่ได้รับสิทธิ์ openid: ผู้ดูแลต้องติ๊ก openid ใน LIFF แล้วผู้แจ้งต้องลบสิทธิ์แอปเดิมใน LINE (ตั้งค่า > บัญชี > แอปที่อนุญาต) แล้วเปิดฟอร์มใหม่');
   const res = await fetch(WEBAPP_URL, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action: 'upload', idToken: idToken, machine: mcCode(), photos: pics.map(d => d.split(',')[1]) })
   });
   const j = await res.json();
+  tokErr(j);
   if (!j.ok) throw new Error(j.error || 'อัปโหลดไม่สำเร็จ');
   return j.code;
 }
@@ -900,6 +929,7 @@ async function loadDone() {
   if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { doneFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
   try {
     const j = await phPost({ action: 'done', wo: DN.wo });
+    tokErr(j);
     if (!j.ok) throw new Error(j.error || 'โหลดใบงานไม่ได้');
     doneLoaded(j);
   } catch (e) { doneFail('เปิดฟอร์มปิดงานไม่ได้: ' + (e && e.message ? e.message : e)); }
