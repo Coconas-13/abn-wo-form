@@ -84,6 +84,44 @@ input[type=date],input[type=number],select{width:100%;font:inherit;padding:10px 
 .chips.lg .chip{padding:10px 18px;font-size:15px}
 .warn{font-size:13px;color:#92400E;background:#FEF3C7;border-radius:8px;padding:6px 10px;margin-top:8px}
 .allbtn{width:100%;font:inherit;font-size:14px;padding:10px;margin-top:10px;border:1.5px solid var(--navy);border-radius:10px;background:#fff;color:var(--navy);font-weight:600}
+/* ABN 2.10: ฟอร์ม PJ ตาม FM-PMS-126 / วาดบนรูป / หน้ารายละเอียด PJ */
+:root{--pur:#5B21B6;--purt:#EDE9FE;--amb:#B45309;--ambt:#FEF3C7;--grn:#127A3D;--grnt:#DCFCE7}
+.opt.on.pj{border-color:var(--pur);background:var(--purt)}
+.chip.multi.on{border-color:var(--pur);background:var(--pur);color:#fff}
+.sub{font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 6px}
+.mini{font-size:13px;padding:8px 10px}
+.flist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.frow button{border:0;background:var(--bg);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;color:var(--ink)}
+.btn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btn2 button,.btn3 button,.pvbtn{font:inherit;font-size:15px;font-weight:600;padding:11px 8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.pvbtn.pri{background:var(--pur);border-color:var(--pur);color:#fff}
+.pvbtn.bad{border-color:var(--red);color:var(--red)}
+.pvbtn:disabled{opacity:.5}
+#drw{position:fixed;inset:0;background:#0F141A;z-index:60;display:flex;flex-direction:column}
+#drw .top{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:10px 12px;font-size:15px}
+#drw button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;font:inherit;font-size:14px;min-height:40px;padding:0 12px}
+#drw button.pri{background:var(--green)}
+#drwStage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 8px}
+#drwCv{max-width:100%;max-height:100%;touch-action:none;background:#fff;border-radius:6px}
+#drw .bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px 18px}
+#drw .dot{width:32px;height:32px;border-radius:16px;border:3px solid transparent;cursor:pointer}
+#drw .dot.on{border-color:#fff}
+.kv{display:grid;grid-template-columns:118px 1fr;gap:6px 10px;font-size:14px}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.step{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bg)}
+.step:last-child{border-bottom:0}
+.step .n{flex:none;width:26px;height:26px;border-radius:13px;background:var(--bg);color:var(--mut);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step.sok .n{background:var(--grnt);color:var(--grn)}
+.step.swait .n{background:var(--ambt);color:var(--amb)}
+.step.sno .n{background:#FDECEC;color:var(--red)}
+.row2>div{min-width:0}
+input[type=date]{min-width:0;max-width:100%}
+.step b{display:block;font-size:14px}
+.step span{display:block;font-size:13px;color:var(--mut)}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;background:var(--purt);color:var(--pur);font-weight:600}
+.tag.a{background:#FDECEC;color:var(--red)}
 </style>
 <script>
 /* ตัวตรวจปัญหา: แสดงสาเหตุบนจอแทนการค้างที่ "กำลังเปิดฟอร์ม…" */
@@ -139,6 +177,23 @@ setTimeout(function () {
 <div class="err" id="eMc">เลือกเครื่องจากรายการ</div>
 </div>
 
+<div class="card" data-for="pj">
+<label class="t">รายการ <span class="req">*</span></label>
+<div class="chips lg" id="pjKind">
+<span class="chip" data-v="ติดตั้ง">ติดตั้ง</span>
+<span class="chip" data-v="สร้าง">สร้าง</span>
+<span class="chip" data-v="ปรับปรุง">ปรับปรุง</span>
+</div>
+<div class="err" id="eKind">เลือก ติดตั้ง / สร้าง / ปรับปรุง</div>
+<label class="t" for="pjArea" style="margin-top:12px">พื้นที่ตั้ง / พื้นที่ติดตั้ง <span class="req hide" id="areaReq">*</span></label>
+<input type="text" id="pjArea" list="areaList" maxlength="80" placeholder="อาคาร / ไลน์ / ห้อง เช่น อาคาร A ชั้นลอย">
+<datalist id="areaList"></datalist>
+<div class="hint" id="areaHint">เลือกเครื่องแล้ว ระบบใช้พื้นที่ของเครื่องให้ · งานไม่ผูกเครื่องต้องใส่พื้นที่</div>
+<div class="err" id="eArea">ใส่พื้นที่ (งานไม่ผูกเครื่อง)</div>
+<label class="t" for="pjContact" style="margin-top:12px">ผู้รับผิดชอบฝั่งผู้แจ้ง</label>
+<input type="text" id="pjContact" maxlength="60" placeholder="เว้นว่าง = ผู้แจ้ง (คุณ)">
+</div>
+
 <div class="card" data-for="ps">
 <label class="t">งานสนับสนุนประเภท <span class="req">*</span></label>
 <div class="chips" id="psKind">
@@ -158,12 +213,42 @@ setTimeout(function () {
 </div>
 
 <div class="card" data-for="pj">
-<label class="t" for="why">ปัญหา / ความจำเป็น <span class="req" id="whyReq">*</span></label>
-<textarea id="why" maxlength="300" placeholder="พนักงานต้องปีนขึ้นชั้นลอยโดยไม่มีราวกันตก เสี่ยงตก (ทำไมต้องทำ ถ้าไม่ทำเกิดอะไร)"></textarea>
+<label class="t">ระดับความสำคัญ <span class="req">*</span></label>
+<div class="opts" id="pjUrg">
+<label class="opt pj"><input type="radio" name="urg" value="A"><div><b>A เร่งด่วน</b><span>กระทบการผลิต</span></div></label>
+<label class="opt pj"><input type="radio" name="urg" value="B"><div><b>B</b><span>ไม่ทำให้การผลิตหยุดชะงัก</span></div></label>
+<label class="opt pj"><input type="radio" name="urg" value="C"><div><b>C</b><span>ไม่กระทบ / รอได้</span></div></label>
+</div>
+<div class="err" id="eUrg">เลือกระดับความสำคัญ</div>
+<div class="sub">ด้าน (เลือกได้หลายข้อ ไม่บังคับ)</div>
+<div class="chips" id="pjFlags">
+<span class="chip multi" data-v="Rule">Rule</span>
+<span class="chip multi" data-v="Safety">Safety</span>
+<span class="chip multi" data-v="Food safety">Food safety</span>
+</div>
+<div class="hint">เป็นป้ายกำกับ ไม่ทำให้เป็นงานด่วน P1 · Food safety = ต้องให้ QA ปล่อยก่อนปิดงาน</div>
+</div>
+
+<div class="card" data-for="pj">
+<label class="t">วัตถุประสงค์ (เลือกได้หลายข้อ) <span class="req">*</span></label>
+<div class="chips" id="pjObj">
+<span class="chip multi" data-v="เพิ่มประสิทธิภาพเครื่องจักร">เพิ่มประสิทธิภาพเครื่องจักร</span>
+<span class="chip multi" data-v="เพื่อความปลอดภัย">เพื่อความปลอดภัย</span>
+<span class="chip multi" data-v="งานระบบ">งานระบบ</span>
+<span class="chip multi" data-v="ลดต้นทุน">ลดต้นทุน</span>
+<span class="chip multi" data-v="อื่นๆ">อื่นๆ</span>
+</div>
+<input type="text" id="pjObjSys" class="hide" maxlength="40" placeholder="งานระบบอะไร เช่น ลมอัด / ไฟฟ้า / น้ำ" style="margin-top:8px">
+<input type="text" id="pjObjOther" class="hide" maxlength="40" placeholder="อื่นๆ ระบุ" style="margin-top:8px">
+<div class="err" id="eObj">เลือกวัตถุประสงค์อย่างน้อย 1 ข้อ</div>
+<label class="t" for="why" style="margin-top:12px">รายละเอียดวัตถุประสงค์ / ปัญหา / ความจำเป็น <span class="req" id="whyReq">*</span></label>
+<textarea id="why" maxlength="200" style="min-height:64px" placeholder="1) พนักงานต้องปีนขึ้นชั้นลอยโดยไม่มีราวกันตก เสี่ยงตก (ทำไมต้องทำ ถ้าไม่ทำเกิดอะไร)"></textarea>
+<input type="text" id="why2" maxlength="150" placeholder="2) (ถ้ามี)" style="margin-top:8px">
+<input type="text" id="why3" maxlength="150" placeholder="3) (ถ้ามี)" style="margin-top:8px">
 <div class="err" id="eWhy">ใส่ปัญหา / ความจำเป็น</div>
 <label class="t" for="scope" style="margin-top:10px;display:block">ขอบเขตงาน (ไม่บังคับ)</label>
 <textarea id="scope" maxlength="300" placeholder="ราวสแตนเลส สูง 1.1 ม. ยาว 6 ม. พร้อมขาเกาะพื้น"></textarea>
-<div class="hint" style="margin-top:6px">งาน PJ ต้องแนบรูปหน้างานอย่างน้อย 1 รูป (งานติดตั้งในพื้นที่ว่าง ถ่ายพื้นที่ที่จะติดตั้ง) แล้วรอ ED / EM อนุมัติในกลุ่ม ผู้อนุมัติอาจขอข้อมูลเพิ่มหรือนัดสำรวจก่อน ให้ตอบด้วย #ตอบ WO-xxx ข้อความ</div>
+<div class="hint" style="margin-top:6px">ต้องแนบรูปหน้างานอย่างน้อย 1 รูป · ขั้นอนุมัติในกลุ่ม: ผู้จัดการแผนกของคุณ → วิศวกรรมประเมิน → ED / EM อนุมัติ (กดในการ์ดของบอท) · วิศวกรรมอาจขอข้อมูลเพิ่มหรือนัดสำรวจก่อน ให้ตอบด้วย #ตอบ WO-xxx ข้อความ · อนุมัติครบ ระบบออกใบ FM-PMS-126 (PDF) ให้เอง</div>
 </div>
 
 <div class="card" data-for="pm">
@@ -191,6 +276,23 @@ setTimeout(function () {
 <div class="err" id="ePic">แนบรูปหน้างานอย่างน้อย 1 รูป</div>
 </div>
 
+<div class="card" data-for="pj" id="dsnCard">
+<label class="t">ภาพสิ่งที่ต้องการ (ไม่บังคับ)</label>
+<div class="btn2">
+<button type="button" class="pvbtn mini" id="dsnDrawPic">วาดบนรูปหน้างาน</button>
+<button type="button" class="pvbtn mini" id="dsnDrawBlank">สเก็ตบนกระดาษเปล่า</button>
+</div>
+<label class="addpic" style="margin-top:8px"><input type="file" id="dsnIn" accept="image/*">แนบรูปสิ่งที่ต้องการ / รูปตัวอย่าง</label>
+<div class="pics" id="dsnPics"></div>
+<div class="hint" id="dsnHint">ขีดเส้น / วงตำแหน่งบนรูปให้ช่างเห็นภาพ สูงสุด 2 รูป</div>
+<div class="sub">แบบ / ไฟล์ประกอบ (ไม่บังคับ)</div>
+<label class="addpic"><input type="file" id="fileIn" accept="application/pdf,image/jpeg,image/png" multiple>แนบไฟล์แบบ PDF / รูป</label>
+<div class="flist" id="fileList"></div>
+<input type="text" id="pjLink" maxlength="300" placeholder="ลิงก์แบบ DWG บน Google Drive (ถ้ามี)" style="margin-top:8px">
+<div class="hint" id="fileHint">PDF / JPG / PNG ไม่เกิน 10 MB ต่อไฟล์ สูงสุด 3 ไฟล์ · ไฟล์ DWG ให้วางลิงก์ Google Drive</div>
+<div class="err" id="eFile"></div>
+</div>
+
 <div class="card" data-for="bm">
 <label class="t">สถานะไลน์ผลิต <span class="req">*</span></label>
 <div class="opts" id="st">
@@ -206,7 +308,7 @@ setTimeout(function () {
 </div>
 </div>
 
-<div class="card" data-for="bm ps pj">
+<div class="card" data-for="bm ps">
 <label class="t">เกี่ยวกับความปลอดภัยไหม</label>
 <div class="chips" id="sf">
 <span class="chip on" data-v="">ไม่เกี่ยว</span>
@@ -301,6 +403,30 @@ setTimeout(function () {
 <div class="err" id="eDn"></div>
 <div class="card"><label class="t">ข้อความที่จะส่งเข้ากลุ่ม</label><pre id="dnPv"></pre><div class="hint" id="dnGrpTo"></div></div>
 </section>
+<section id="pjv" class="hide" style="display:flex;flex-direction:column;gap:14px">
+<div class="card"><div class="mc" id="pvWo"></div><div class="mcn" id="pvSub"></div><div class="chips" id="pvTags" style="margin-top:8px"></div></div>
+<div class="card"><label class="t">ขั้นอนุมัติ</label><div id="pvSteps"></div></div>
+<div class="card hide" id="pvAct"></div>
+<div class="card"><label class="t">ข้อมูลคำขอ (FM-PMS-126)</label><dl class="kv" id="pvInfo" style="margin:0"></dl></div>
+<div class="card"><label class="t">ภาพประกอบ</label><div id="pvPics"></div></div>
+<div class="card hide" id="pvFilesCard"><label class="t">แบบ / ไฟล์ประกอบ</label><div class="flist" id="pvFiles"></div></div>
+<div class="card hide" id="pvQaCard"><label class="t">ข้อมูลเพิ่มเติม / สำรวจหน้างาน</label><dl class="kv" id="pvQa" style="margin:0"></dl></div>
+<div class="card hide" id="pvPdfCard"><label class="t">ใบ FM-PMS-126 (PDF)</label><button type="button" class="pvbtn" id="pvPdf" style="width:100%">ดาวน์โหลด PDF</button><div class="hint" id="pvPdfHint">ถ้าเปิดในแอป LINE ไม่ได้ ให้กด ⋮ แล้วเลือก เปิดในเบราว์เซอร์</div></div>
+</section>
+<div id="drw" class="hide" role="dialog" aria-label="วาดบนรูป">
+<div class="top"><span id="drwTtl">วาดสิ่งที่ต้องการ</span><button type="button" id="drwCancel">ยกเลิก</button></div>
+<div id="drwStage"><canvas id="drwCv"></canvas></div>
+<div class="bar2">
+<span class="dot on" data-c="#E11D48" style="background:#E11D48" aria-label="สีแดง"></span>
+<span class="dot" data-c="#2563EB" style="background:#2563EB" aria-label="สีน้ำเงิน"></span>
+<span class="dot" data-c="#FACC15" style="background:#FACC15" aria-label="สีเหลือง"></span>
+<span class="dot" data-c="#111827" style="background:#111827;border-color:#555" aria-label="สีดำ"></span>
+<button type="button" id="drwSize">เส้นใหญ่</button>
+<button type="button" id="drwUndo">เลิกทำ</button>
+<button type="button" id="drwClear">ล้าง</button>
+<button type="button" class="pri" id="drwOk">ใช้รูปนี้</button>
+</div>
+</div>
 <div id="phView" class="hide" role="dialog" aria-label="ดูรูปขนาดเต็ม">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;padding:10px 12px"><span id="phCap" style="font-size:14px;line-height:1.35"></span><button type="button" id="phClose">ปิด ✕</button></div>
 <div id="phStage" style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0">
@@ -327,14 +453,14 @@ const LIFF_ID = '2013176204-gWhSfjhB';   // จาก LINE Developers > LIFF
 const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ชื่อกลุ่ม LINE ที่มีบอท (ใช้แสดงคำแนะนำ)
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง/* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.9.3a (22 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.10 (24 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
-const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15 };
+const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15, pjFormReq: true, pjAttachMb: 10, areas: [] }; // ABN 2.10: ข้อมูล FM-PMS-126
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
 
 const TYPES = {
   bm: { title: 'แจ้งซ่อม', send: 'ส่งแจ้งซ่อม', sym: 'อาการ', ph: 'มอเตอร์ร้อน มีกลิ่นไหม้', pic: 'รูปอาการ (ถ้ามี)', mcReq: true },
-  pj: { title: 'แจ้งสร้าง/ติดตั้ง', send: 'ส่งแจ้งงาน PJ', sym: 'งานที่ต้องการ', ph: 'ติดตั้งราวกันตกที่ชั้นลอย ไลน์ 2 ยาว 6 เมตร', pic: 'รูปหน้างาน *', mcReq: false, due: 'ต้องการใช้งานภายในวันที่ (ไม่บังคับ)' },
+  pj: { title: 'แจ้งสร้าง/ติดตั้ง/ปรับปรุง', send: 'ส่งแจ้งงาน PJ', sym: 'ชื่อโครงการ / งานที่ต้องการ', ph: 'ติดตั้งราวกันตกที่ชั้นลอย ไลน์ 2 ยาว 6 เมตร', pic: 'ภาพปัจจุบัน (รูปหน้างาน) *', mcReq: false, due: 'ต้องการใช้งานภายในวันที่ (ไม่บังคับ)' },
   ps: { title: 'แจ้งงานสนับสนุน', send: 'ส่งแจ้งงาน PS', sym: 'รายละเอียดงาน', ph: 'ล้างถังผสมก่อนเปลี่ยนสูตร / เบิกรอกโซ่ 1 ตัว', pic: 'รูปหน้างาน (ถ้ามี)', mcReq: false, due: 'ต้องการให้เสร็จวันที่ (ไม่บังคับ)' },
   pm: { title: 'เปิดงาน PM', send: 'ส่งเปิดงาน PM', sym: 'รายการ PM', ph: 'ตรวจลูกปืน อัดจาระบี เช็คสายพาน', pic: 'รูปก่อนทำ (ถ้ามี)', mcReq: true, due: 'วันที่จะทำ / กำหนดเสร็จ (ไม่บังคับ)' },
   route: { title: 'บันทึกผล PM เส้นทาง', send: 'ส่งผลเข้ากลุ่ม', sym: '', ph: '', pic: 'รูปเส้นทาง *', mcReq: false }, // ABN 2.8
@@ -372,6 +498,8 @@ function tokErr(j) { // ระบบตอบว่า token ใช้ไม่�
 
 let type = 'bm', machine = '', machineName = '', fixedMc = false, safety = '', psKind = '';
 let pics = [], upCode = '', machines = null; // machines = รายชื่อจากชีต Machines (null = ยังโหลดไม่ได้)
+let pjKind = '', pjFlags = [], pjObj = [], dsnPics = [], dsnCode = '', pjFiles = [], fileCode = ''; // ABN 2.10: ฟอร์ม PJ ตาม FM-PMS-126
+const MAX_DSN = 2, MAX_FILES = 3;
 let pmRoute = false, pmRouteKeep = false, routes = null; // ABN 2.8.1: เปิด PM ทั้งเส้นทาง · routes = [{id, n, k}] จากชีต PM_Route
 function isRt() { return type === 'pm' && pmRoute && !fixedMc; }
 
@@ -394,11 +522,16 @@ function buildText() {
     if (st === 'BM') { lines.push('ไลน์หยุด: ใช่'); if ($('stopAt').value) lines.push('เวลาหยุด: ' + $('stopAt').value); }
     else if (st === 'MC') lines.push('หยุดเครื่อง: ใช่', 'ไลน์หยุด: ไม่');
     else if (st === 'CM') lines.push('ไลน์หยุด: ไม่');
-  } else if (type === 'pj') {
-    const why = oneLine($('why').value);
+  } else if (type === 'pj') { // ABN 2.10: ครบตามใบ FM-PMS-126
     const scope = oneLine($('scope').value);
     lines = ['#เปิดงาน', 'ประเภทงาน: PJ', 'เครื่อง: ' + mc, 'งาน: ' + sym];
-    if (why) lines.push('ปัญหา/ความจำเป็น: ' + why);
+    if (pjKind) lines.push('ลักษณะงาน: ' + pjKind);
+    if (pjUrgV()) lines.push('ระดับความสำคัญ: ' + pjUrgV());
+    if (pjFlags.length) lines.push('ป้ายกำกับ: ' + pjFlags.join(', '));
+    if (objText()) lines.push('หมวดวัตถุประสงค์: ' + objText());
+    if (oneLine($('pjArea').value)) lines.push('พื้นที่: ' + oneLine($('pjArea').value));
+    if (oneLine($('pjContact').value)) lines.push('ผู้รับผิดชอบฝั่งผู้ขอ: ' + oneLine($('pjContact').value));
+    if (whyText()) lines.push('ปัญหา/ความจำเป็น: ' + whyText());
     if (scope) lines.push('ขอบเขต: ' + scope);
   } else if (type === 'ps') {
     lines = ['#เปิดงาน', 'ประเภทงาน: PS', 'เครื่อง: ' + mc, 'งาน: ' + (psKind ? '[' + psKind + '] ' : '') + sym];
@@ -408,9 +541,127 @@ function buildText() {
     if (Number($('pmHr').value) > 0) lines.push('เวลาแผน: ' + Number($('pmHr').value) + ' ชม.');
   }
   if (type !== 'bm' && dueTxt()) lines.push((type === 'pj' ? 'ต้องการใช้: ' : 'กำหนดเสร็จ: ') + dueTxt());
-  if (safety && type !== 'pm') lines.push('ความปลอดภัย: ' + safety);
+  if (safety && type !== 'pm' && type !== 'pj') lines.push('ความปลอดภัย: ' + safety);
   if (pics.length && !(picUpFailed && !upCode)) lines.push('รูปแนบ: ' + pics.length + ' รูป (' + (upCode || 'รหัสหลังอัปโหลด') + ')');
+  if (type === 'pj') {
+    if (dsnPics.length) lines.push('รูปสิ่งที่ต้องการ: ' + dsnPics.length + ' รูป (' + (dsnCode || 'รหัสหลังอัปโหลด') + ')');
+    if (pjFiles.length) lines.push('ไฟล์แบบ: ' + pjFiles.length + ' ไฟล์ (' + (fileCode || 'รหัสหลังอัปโหลด') + ')');
+    if (oneLine($('pjLink').value)) lines.push('ลิงก์แบบ: ' + oneLine($('pjLink').value));
+  }
   return lines.join('\n');
+}
+
+// ---------- ABN 2.10: ช่องของฟอร์ม PJ ----------
+function pjUrgV() { const r = document.querySelector('input[name=urg]:checked'); return r ? r.value : ''; }
+function objText() {
+  return pjObj.map(o => {
+    if (o === 'งานระบบ' && oneLine($('pjObjSys').value)) return o + ' (' + oneLine($('pjObjSys').value) + ')';
+    if (o === 'อื่นๆ' && oneLine($('pjObjOther').value)) return o + ' (' + oneLine($('pjObjOther').value) + ')';
+    return o;
+  }).join(', ');
+}
+function whyText() {
+  const w = [$('why').value, $('why2').value, $('why3').value].map(oneLine);
+  if (!w[1] && !w[2]) return w[0];
+  return w.map((x, i) => (x ? (i + 1) + ') ' + x.replace(/^\d\)\s*/, '') : '')).filter(Boolean).join(' ');
+}
+function chipToggle(boxId, arr, v) { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v);
+  document.querySelectorAll('#' + boxId + ' .chip').forEach(x => x.classList.toggle('on', arr.indexOf(x.dataset.v) >= 0)); }
+function drawDsn() {
+  $('dsnPics').innerHTML = '';
+  dsnPics.forEach((d, i) => {
+    const el = document.createElement('div'); el.className = 'pic';
+    el.innerHTML = '<img alt="รูปสิ่งที่ต้องการ ' + (i + 1) + '"><button type="button" aria-label="ลบรูป">×</button>';
+    el.querySelector('img').src = d;
+    el.querySelector('button').onclick = () => { dsnPics.splice(i, 1); dsnCode = ''; drawDsn(); refresh(); };
+    $('dsnPics').appendChild(el);
+  });
+  const full = dsnPics.length >= MAX_DSN;
+  ['dsnDrawPic', 'dsnDrawBlank'].forEach(id => { $(id).disabled = full; });
+  $('dsnIn').disabled = full;
+  $('dsnHint').textContent = dsnPics.length ? dsnPics.length + '/' + MAX_DSN + ' รูป · แตะ × เพื่อลบ' : 'ขีดเส้น / วงตำแหน่งบนรูปให้ช่างเห็นภาพ สูงสุด 2 รูป';
+}
+function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function drawFiles() {
+  $('fileList').innerHTML = '';
+  pjFiles.forEach((f, i) => {
+    const r = document.createElement('div'); r.className = 'frow';
+    const t = document.createElement('span'); t.textContent = f.name + ' · ' + fmtSize(f.size);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'ลบ';
+    b.onclick = () => { pjFiles.splice(i, 1); fileCode = ''; drawFiles(); refresh(); };
+    r.appendChild(t); r.appendChild(b); $('fileList').appendChild(r);
+  });
+  $('fileIn').disabled = pjFiles.length >= MAX_FILES;
+  $('fileHint').textContent = 'PDF / JPG / PNG ไม่เกิน ' + (FORM_CFG.pjAttachMb || 10) + ' MB ต่อไฟล์ สูงสุด ' + MAX_FILES + ' ไฟล์ · ไฟล์ DWG ให้วางลิงก์ Google Drive';
+}
+function addFiles(list) {
+  const max = (Number(FORM_CFG.pjAttachMb) || 10) * 1048576;
+  const errs = [];
+  const todo = Array.from(list || []).slice(0, MAX_FILES - pjFiles.length);
+  let left = todo.length;
+  if (!left) return;
+  todo.forEach(file => {
+    const ok = /^(application\/pdf|image\/jpeg|image\/png)$/.test(file.type);
+    if (!ok || file.size > max) { errs.push(file.name + (ok ? ' ใหญ่เกิน ' + (FORM_CFG.pjAttachMb || 10) + ' MB' : ' ไม่ใช่ PDF / JPG / PNG')); if (!--left) done(); return; }
+    const rd = new FileReader();
+    rd.onload = () => { pjFiles.push({ name: file.name, mime: file.type, size: file.size, data: String(rd.result).split(',')[1] }); if (!--left) done(); };
+    rd.onerror = () => { errs.push(file.name + ' อ่านไม่ได้'); if (!--left) done(); };
+    rd.readAsDataURL(file);
+  });
+  function done() {
+    fileCode = ''; drawFiles(); refresh();
+    $('eFile').textContent = errs.join(' · '); $('eFile').style.display = errs.length ? 'block' : 'none';
+  }
+}
+
+// ---------- ABN 2.10: วาดบนรูป (ขีดเส้น / วงกลม) ----------
+const DRW = { img: null, strokes: [], cur: null, color: '#E11D48', big: false };
+function drwOpen(src) {
+  const cv = $('drwCv');
+  DRW.strokes = []; DRW.cur = null;
+  const go = img => {
+    DRW.img = img;
+    const k = img ? Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight)) : 1;
+    cv.width = img ? Math.round(img.naturalWidth * k) : 1280;
+    cv.height = img ? Math.round(img.naturalHeight * k) : 960;
+    $('drwTtl').textContent = img ? 'วาดบนรูปหน้างาน' : 'สเก็ตสิ่งที่ต้องการ';
+    show('drw', true); drwRender();
+  };
+  if (!src) { go(null); return; }
+  const im = new Image(); im.onload = () => go(im); im.onerror = () => go(null); im.src = src;
+}
+function drwW() { const cv = $('drwCv'); return Math.max(4, Math.round(Math.max(cv.width, cv.height) / (DRW.big ? 90 : 180))); }
+function drwRender() {
+  const cv = $('drwCv'), g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  if (DRW.img) g.drawImage(DRW.img, 0, 0, cv.width, cv.height);
+  DRW.strokes.concat(DRW.cur ? [DRW.cur] : []).forEach(s => {
+    if (!s.p.length) return;
+    g.strokeStyle = s.c; g.lineWidth = s.w; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(s.p[0][0], s.p[0][1]);
+    s.p.forEach(q => g.lineTo(q[0], q[1]));
+    if (s.p.length === 1) g.lineTo(s.p[0][0] + 0.1, s.p[0][1]);
+    g.stroke();
+  });
+}
+function drwPt(e) { const cv = $('drwCv'), r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+function drwInit() {
+  const cv = $('drwCv');
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); DRW.cur = { c: DRW.color, w: drwW(), p: [drwPt(e)] }; drwRender(); });
+  cv.addEventListener('pointermove', e => { if (!DRW.cur) return; DRW.cur.p.push(drwPt(e)); drwRender(); });
+  const end = () => { if (DRW.cur) { DRW.strokes.push(DRW.cur); DRW.cur = null; drwRender(); } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  document.querySelectorAll('#drw .dot').forEach(d => d.addEventListener('click', () => {
+    DRW.color = d.dataset.c; document.querySelectorAll('#drw .dot').forEach(x => x.classList.toggle('on', x === d)); }));
+  $('drwSize').addEventListener('click', () => { DRW.big = !DRW.big; $('drwSize').textContent = DRW.big ? 'เส้นเล็ก' : 'เส้นใหญ่'; });
+  $('drwUndo').addEventListener('click', () => { DRW.strokes.pop(); drwRender(); });
+  $('drwClear').addEventListener('click', () => { DRW.strokes = []; drwRender(); });
+  $('drwCancel').addEventListener('click', () => show('drw', false));
+  $('drwOk').addEventListener('click', () => {
+    if (!DRW.strokes.length && !DRW.img) { show('drw', false); return; }
+    dsnPics.push($('drwCv').toDataURL('image/jpeg', JPEG_Q)); dsnCode = '';
+    show('drw', false); drawDsn(); refresh();
+  });
 }
 
 function setType(t) {
@@ -430,7 +681,8 @@ function setType(t) {
   show('noMcBox', !fixedMc && !T.mcReq);
   if (T.mcReq) $('noMc').checked = false;
   ['eMc', 'eSym', 'eSt', 'ePs', 'ePm', 'eWhy', 'ePic'].forEach(id => { $(id).style.display = 'none'; });
-  $('picLbl').textContent = t === 'pj' && !FORM_CFG.pjPhotoReq ? 'รูปหน้างาน (ถ้ามี)' : T.pic;
+  $('picLbl').textContent = t === 'pj' && !FORM_CFG.pjPhotoReq ? 'ภาพปัจจุบัน (รูปหน้างาน ถ้ามี)' : T.pic;
+  ['eKind', 'eUrg', 'eObj', 'eArea', 'eFile'].forEach(id => { $(id).style.display = 'none'; }); // ABN 2.10
   $('whyReq').classList.toggle('hide', !FORM_CFG.pjNeedReq);
   show('pmMode', t === 'pm' && !fixedMc);
   setPmMode(t === 'pm' && pmRouteKeep);
@@ -444,6 +696,8 @@ function refresh() {
   document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
   show('stopBox', type === 'bm' && status() === 'BM');
   $('mcInput').disabled = noMc();
+  $('areaReq').classList.toggle('hide', !(type === 'pj' && noMc() && FORM_CFG.pjFormReq)); // ABN 2.10
+  show('pjObjSys', pjObj.indexOf('งานระบบ') >= 0); show('pjObjOther', pjObj.indexOf('อื่นๆ') >= 0);
   $('pv').textContent = buildText();
 }
 
@@ -492,6 +746,17 @@ function validate() {
     $('eWhy').textContent = whyErr; $('eWhy').style.display = whyErr ? 'block' : 'none'; if (whyErr) ok = false;
     const picErr = FORM_CFG.pjPhotoReq && !pics.length;
     $('ePic').style.display = picErr ? 'block' : 'none'; if (picErr) ok = false;
+    if (FORM_CFG.pjFormReq) { // ABN 2.10: ข้อมูลบังคับตาม FM-PMS-126
+      const bad = (id, cond, msg) => { if (msg) $(id).textContent = msg; $(id).style.display = cond ? 'block' : 'none'; if (cond) ok = false; };
+      bad('eKind', !pjKind);
+      bad('eUrg', !pjUrgV());
+      const objErr = !pjObj.length ? 'เลือกวัตถุประสงค์อย่างน้อย 1 ข้อ' : (pjObj.indexOf('งานระบบ') >= 0 && !oneLine($('pjObjSys').value) ? 'ระบุงานระบบ (เช่น ลมอัด / ไฟฟ้า)' :
+        (pjObj.indexOf('อื่นๆ') >= 0 && !oneLine($('pjObjOther').value) ? 'ระบุวัตถุประสงค์อื่นๆ' : ''));
+      bad('eObj', !!objErr, objErr);
+      bad('eArea', noMc() && !oneLine($('pjArea').value));
+    }
+    const lk = oneLine($('pjLink').value);
+    if (lk && !/^https:\/\//i.test(lk)) { $('eFile').textContent = 'ลิงก์แบบต้องขึ้นต้นด้วย https://'; $('eFile').style.display = 'block'; ok = false; }
   }
   return ok;
 }
@@ -528,6 +793,7 @@ async function loadMachines() {
     if (j.ok && Array.isArray(j.machines) && j.machines.length) {
       machines = j.machines;
       if (j.form) { Object.assign(FORM_CFG, j.form); if (['bm', 'pj', 'ps', 'pm'].indexOf(type) >= 0) setType(type); } // ABN 2.7
+      if (j.form && Array.isArray(j.form.areas)) { const dl = $('areaList'); dl.innerHTML = ''; j.form.areas.forEach(a => { const o = document.createElement('option'); o.value = a; dl.appendChild(o); }); drawFiles(); } // ABN 2.10
       $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ (' + machines.length + ' เครื่อง)';
       if (isRt()) setPmMode(true, true);
       drawMcList();
@@ -556,8 +822,8 @@ function routeStart(q) {
 }
 
 // ---------- ABN 2.9.1: ดูรูปของงาน (?t=photo&wo=WO-xxx) ----------
-const PH = { wo: '', items: [], idx: 0, full: {} };
-const PH_LABEL = { before: 'ตอนแจ้ง / ก่อนซ่อม', after: 'หลักฐาน / หลังซ่อม', other: 'รูปอื่น' };
+const PH = { wo: '', items: [], idx: 0, full: {}, action: 'photo' };
+const PH_LABEL = { before: 'ตอนแจ้ง / ก่อนซ่อม', after: 'หลักฐาน / หลังซ่อม', other: 'รูปอื่น', design: 'ภาพสิ่งที่ต้องการ', site: 'ภาพปัจจุบัน (หน้างาน)' };
 function photoStart(q) {
   type = 'photo';
   PH.wo = String(q.get('wo') || '').toUpperCase();
@@ -636,7 +902,7 @@ async function phShow() {
   else { $('phImg').removeAttribute('src'); show('phImg', false); }
   $('phMsg').textContent = 'กำลังโหลดรูปเต็ม…'; show('phMsg', true);
   try {
-    const j = await phPost({ action: 'photo', wo: PH.wo, id: it.id });
+    const j = await phPost({ action: PH.action || 'photo', wo: PH.wo, id: it.id });
     tokErr(j);
     if (!j.ok) throw new Error(j.error || 'โหลดรูปไม่ได้');
     PH.full[it.id] = 'data:' + (j.mime || 'image/jpeg') + ';base64,' + j.data;
@@ -813,6 +1079,17 @@ async function addPics(files) {
   upCode = ''; drawPics(); refresh();
 }
 
+// ABN 2.10: อัปโหลดรูปสิ่งที่ต้องการ (design) / ไฟล์แบบ (file) ได้รหัสแยก
+async function uploadKind(kind, extra) {
+  if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) throw new Error('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม');
+  const res = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: 'upload', idToken: idTok(), machine: mcCode(), kind: kind }, extra)) });
+  const j = await res.json();
+  tokErr(j);
+  if (!j.ok) throw new Error(j.error || 'อัปโหลดไม่สำเร็จ');
+  return j.code;
+}
+
 async function upload() {
   if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) throw new Error('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม');
   const idToken = idTok();
@@ -847,6 +1124,19 @@ async function send() {
         return;
       }
       $('fail').textContent = 'อัปโหลดรูปไม่สำเร็จ: ' + (err && err.message ? err.message : err) + ' | กดส่งอีกครั้ง หรือลบรูปแล้วส่ง (แนบรูปทีหลังได้: กดปุ่ม แนบรูป ใต้ข้อความบอท แล้วส่งรูปภายใน 1 นาที)';
+      show('fail', true);
+      return;
+    }
+  }
+  if (type === 'pj' && ((dsnPics.length && !dsnCode) || (pjFiles.length && !fileCode))) { // ABN 2.10
+    $('send').disabled = true; $('send').textContent = 'กำลังอัปโหลดแบบ…';
+    try {
+      if (dsnPics.length && !dsnCode) dsnCode = await uploadKind('design', { photos: dsnPics.map(d => d.split(',')[1]) });
+      if (pjFiles.length && !fileCode) fileCode = await uploadKind('file', { files: pjFiles.map(f => ({ name: f.name, mime: f.mime, data: f.data })) });
+      refresh();
+    } catch (err) {
+      resetSend();
+      $('fail').textContent = 'อัปโหลดรูปสิ่งที่ต้องการ / ไฟล์แบบไม่สำเร็จ: ' + (err && err.message ? err.message : err) + ' | กดส่งอีกครั้ง หรือลบไฟล์นั้นแล้วส่ง';
       show('fail', true);
       return;
     }
@@ -1029,8 +1319,199 @@ function doneValidate() {
   return !errs.length;
 }
 
+/* ===== ABN 2.10: รายละเอียด PJ + อนุมัติ (?t=pjview&wo=WO-xxx) ===== */
+const PV = { wo: '', j: null, size: 'S' };
+function pvFail(msg) { show('loading', false); $('fail').textContent = msg; show('fail', true); }
+function pjviewStart(q) {
+  type = 'pjview';
+  PV.wo = String(q.get('wo') || '').toUpperCase();
+  PH.wo = PV.wo; PH.action = 'pjfile';
+  $('ttl').textContent = 'รายละเอียดงาน PJ'; document.title = 'รายละเอียดงาน PJ';
+  $('sub').textContent = PV.wo || 'ใบแจ้ง ติดตั้ง / สร้าง / ปรับปรุง';
+  $('phClose').addEventListener('click', phClose);
+  $('phPrev').addEventListener('click', () => phGo(-1));
+  $('phNext').addEventListener('click', () => phGo(1));
+  if (!/^WO-\d{6}-\d{3}$/.test(PV.wo)) { pvFail('ลิงก์ไม่มีเลขใบงาน เปิดจากปุ่ม ดูรายละเอียด ในการ์ดของบอท'); return; }
+  pvLoad();
+}
+async function pvLoad() {
+  if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { pvFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
+  try {
+    const j = await phPost({ action: 'pjview', wo: PV.wo });
+    tokErr(j);
+    if (!j.ok) throw new Error(j.error || 'โหลดข้อมูลไม่ได้');
+    pvRender(j);
+  } catch (e) { pvFail('เปิดรายละเอียดไม่ได้: ' + (e && e.message ? e.message : e)); }
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function kvAdd(box, k, v) { if (!v) return; box.appendChild(el('dt', '', k)); box.appendChild(el('dd', '', v)); }
+function pvRender(j) {
+  PV.j = j;
+  $('pvWo').textContent = j.wo + ' · ' + (j.kindTh || 'PJ');
+  $('pvSub').textContent = j.title + ' · ' + j.status;
+  const tg = $('pvTags'); tg.innerHTML = '';
+  if (j.urg) tg.appendChild(el('span', 'tag' + (j.urg === 'A' ? ' a' : ''), 'ระดับ ' + j.urg + ' ' + j.urgTh));
+  String(j.flags || '').split(/\s*,\s*/).filter(Boolean).forEach(f => tg.appendChild(el('span', 'tag', f)));
+  // ขั้นอนุมัติ
+  const st = $('pvSteps'); st.innerHTML = '';
+  const s0 = el('div', 'step sok'); s0.appendChild(el('div', 'n', '✓'));
+  const d0 = el('div'); d0.appendChild(el('b', '', 'ผู้แจ้ง: ' + j.reporter)); d0.appendChild(el('span', '', 'ยื่นคำขอ ' + j.reported + (j.dept ? ' · แผนก ' + j.dept : '')));
+  s0.appendChild(d0); st.appendChild(s0);
+  j.steps.forEach((x, i) => {
+    const cls = /^(อนุมัติ|ดำเนินการได้)/.test(x.state) ? 'sok' : (x.state === 'รอ' ? 'swait' : (/ไม่/.test(x.state) ? 'sno' : ''));
+    const r = el('div', 'step ' + cls); r.appendChild(el('div', 'n', String(i + 1)));
+    const d = el('div'); d.appendChild(el('b', '', x.name + (x.state ? ' · ' + x.state : '')));
+    d.appendChild(el('span', '', x.state === 'รอ' ? 'ผู้กดได้: ' + x.who : [x.who, x.t, x.note].filter(Boolean).join(' · ') || 'ยังไม่ถึงขั้นนี้'));
+    r.appendChild(d); st.appendChild(r);
+  });
+  // ข้อมูลคำขอ
+  const kv = $('pvInfo'); kv.innerHTML = '';
+  kvAdd(kv, 'รายการ', j.kindTh); kvAdd(kv, 'ชื่อโครงการ', j.title); kvAdd(kv, 'เครื่อง / พื้นที่', j.place);
+  kvAdd(kv, 'ผู้รับผิดชอบ (ผู้แจ้ง)', j.contact); kvAdd(kv, 'วัตถุประสงค์', j.obj);
+  kvAdd(kv, 'ปัญหา / ความจำเป็น', String(j.need || '').replace(/\s+(?=[23]\)\s)/g, '\n')); kvAdd(kv, 'ขอบเขตงาน', j.scope);
+  kvAdd(kv, 'ต้องการใช้', j.needDate); kvAdd(kv, 'วิศวกรรมเสนอ', j.plan); kvAdd(kv, 'อนุมัติโดย', j.approved);
+  // รูป
+  const pp = $('pvPics'); pp.innerHTML = '';
+  PH.items = j.photos.map(x => Object.assign({}, x, { k: 'site' })).concat(j.design.map(x => Object.assign({}, x, { k: 'design' })));
+  ['site', 'design'].forEach(k => {
+    const its = PH.items.map((x, i) => Object.assign({ i: i }, x)).filter(x => x.k === k);
+    const h = el('div', 'sub', PH_LABEL[k] + ' (' + its.length + ')'); pp.appendChild(h);
+    if (!its.length) { pp.appendChild(el('div', 'hint', k === 'design' ? 'ไม่มี' : 'ยังไม่มีรูป')); return; }
+    const g = el('div', 'phGrid');
+    its.forEach(x => {
+      const b = el('button', 'phTh'); b.type = 'button';
+      if (x.thumb) { const im = el('img'); im.alt = ''; im.src = 'data:' + (x.mime || 'image/png') + ';base64,' + x.thumb; b.appendChild(im); } else b.appendChild(document.createTextNode('แตะเพื่อดู'));
+      if (x.t) b.appendChild(el('span', '', x.t));
+      b.addEventListener('click', () => phOpen(x.i));
+      g.appendChild(b);
+    });
+    pp.appendChild(g);
+  });
+  // ไฟล์แบบ
+  const fl = $('pvFiles'); fl.innerHTML = '';
+  (j.files || []).forEach(f => {
+    const r = el('div', 'frow'); r.appendChild(el('span', '', f.name + (f.size ? ' · ' + fmtSize(f.size) : '')));
+    const b = el('button', '', f.id ? 'เปิด' : 'เปิดลิงก์'); b.type = 'button';
+    b.onclick = () => f.id ? pvOpenFile(f.id, f.name, b) : liff.openWindow({ url: f.url, external: true });
+    r.appendChild(b); fl.appendChild(r);
+  });
+  show('pvFilesCard', (j.files || []).length > 0);
+  // คำถาม / สำรวจ
+  const qa = $('pvQa'); qa.innerHTML = '';
+  (j.info || []).forEach(x => kvAdd(qa, 'คำถาม', x)); (j.reply || []).forEach(x => kvAdd(qa, 'คำตอบ', x));
+  if (j.survey) kvAdd(qa, 'สำรวจหน้างาน', j.survey.at + ' · ' + j.survey.by + (j.survey.res ? '\n' + j.survey.res : ''));
+  show('pvQaCard', qa.children.length > 0);
+  // PDF
+  show('pvPdfCard', !!j.pdf);
+  if (j.pdf) $('pvPdf').onclick = () => pvOpenFile(j.pdf.id, j.pdf.name, $('pvPdf'));
+  pvActions(j);
+  show('loading', false); show('pjv', true);
+}
+function dmy(v) { if (!v) return ''; const p = v.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function ymd(v) { const m = String(v || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+function pvActions(j) {
+  const a = $('pvAct'); a.innerHTML = '';
+  const c = j.can || {};
+  if (!c.approve) { show('pvAct', false); return; }
+  a.appendChild(el('label', 't', (c.override ? 'อนุมัติข้ามขั้น (ED / EM)' : 'ขั้นของคุณ: ' + c.stepName)));
+  if (c.override) a.appendChild(el('div', 'warn', 'งานนี้รอ ' + c.stepName + ' อยู่ · กดอนุมัติ = ระบบบันทึกว่าข้ามขั้น'));
+  const form = el('div');
+  if (c.form) {
+    const d = j.def || {};
+    form.innerHTML = '<div class="sub">ขนาดงาน</div><div class="chips lg" id="pvSize"><span class="chip" data-v="S">S ทำเอง</span><span class="chip" data-v="L">L โอนเป็นโครงการ</span></div>' +
+      '<div class="hint" id="pvSizeHint"></div>' +
+      '<div class="row2" style="margin-top:8px"><div><label class="t" for="pvStart">เริ่ม</label><input type="date" id="pvStart"></div><div><label class="t" for="pvFinish">เสร็จ</label><input type="date" id="pvFinish"></div></div>' +
+      '<label class="t" for="pvOwner" style="margin-top:8px">ผู้รับผิดชอบ</label><input type="text" id="pvOwner" maxlength="60" placeholder="ชื่อจริงในระบบ เว้นว่าง = ช่างที่กดรับงาน">' +
+      '<div class="row2" style="margin-top:8px"><div><label class="t" for="pvBudget">งบ (บาท)</label><input type="text" id="pvBudget" inputmode="decimal" maxlength="12"></div>' +
+      '<div><label class="t" for="pvMethod">วิธี</label><select id="pvMethod"><option>ทำเอง</option><option>จ้าง</option><option>ผสม</option></select></div></div>' +
+      (c.step === 2 ? '<label class="t" for="pvNote" style="margin-top:8px">ผลประเมิน (ไม่บังคับ)</label><input type="text" id="pvNote" maxlength="150" placeholder="ทำได้ ใช้วัสดุในสโตร์">' : '');
+    a.appendChild(form);
+    PV.size = d.size || 'S';
+    const setSize = v => { PV.size = v; document.querySelectorAll('#pvSize .chip').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+      $('pvSizeHint').textContent = v === 'S' ? 'S = ทำเองทั้งหมด ไม่เปิด PR/PO งบไม่เกิน ' + Number(d.sMaxBudget || 10000).toLocaleString() + ' บาท เสร็จภายใน ' + (d.sMaxDays || 5) + ' วันทำการ (ต้องมีวันเสร็จ)' : 'L = เปิด PR/PO · จ้างผู้รับเหมา · งบเกินเกณฑ์ · เกินวันทำการ · ส่งมอบหลายส่วน → โอนไประบบบริหารโครงการ'; };
+    document.querySelectorAll('#pvSize .chip').forEach(x => x.addEventListener('click', () => setSize(x.dataset.v)));
+    setSize(PV.size);
+    $('pvStart').value = ymd(d.start); $('pvFinish').value = ymd(d.finish); $('pvOwner').value = d.owner || ''; $('pvBudget').value = d.budget || ''; $('pvMethod').value = d.method || 'ทำเอง';
+  }
+  const err = el('div', 'err'); a.appendChild(err);
+  const row = el('div', 'btn2');
+  const ap = el('button', 'pvbtn pri', c.approveLabel || 'อนุมัติ'); ap.type = 'button';
+  const rj = el('button', 'pvbtn bad', c.rejectLabel || 'ไม่อนุมัติ'); rj.type = 'button';
+  row.appendChild(ap); row.appendChild(rj); a.appendChild(row);
+  const why = el('textarea'); why.className = 'hide'; why.maxLength = 200; why.placeholder = 'เหตุผล (บังคับ)'; why.style.marginTop = '8px'; a.appendChild(why);
+  const rjGo = el('button', 'pvbtn bad hide', 'ยืนยัน' + (c.rejectLabel || 'ไม่อนุมัติ')); rjGo.type = 'button'; rjGo.style.cssText = 'width:100%;margin-top:8px'; a.appendChild(rjGo);
+  if (c.info) {
+    const q = el('input'); q.type = 'text'; q.maxLength = 200; q.placeholder = 'ขอข้อมูลเพิ่มจากผู้แจ้ง (พิมพ์คำถาม)'; q.style.marginTop = '12px'; a.appendChild(q);
+    const qb = el('button', 'pvbtn', 'ส่งคำถามเข้ากลุ่ม'); qb.type = 'button'; qb.style.cssText = 'width:100%;margin-top:8px'; a.appendChild(qb);
+    qb.onclick = () => { if (!oneLine(q.value)) { err.textContent = 'พิมพ์คำถาม'; err.style.display = 'block'; return; } pvSend('#ขอข้อมูล ' + j.wo + ' ' + oneLine(q.value), err); };
+  }
+  a.appendChild(el('div', 'hint', 'กดแล้วส่งข้อความเข้ากลุ่มในชื่อของคุณ (ถ้าเปิดจากแชทอื่น ให้เลือกกลุ่ม "' + GROUP_NAME + '") บอทบันทึกและตอบการ์ดขั้นถัดไป'));
+  ap.onclick = () => {
+    err.style.display = 'none';
+    const L = ['#อนุมัติ ' + j.wo + ' (ขั้น' + c.step + ')'];
+    if (c.override) L.push('ข้ามขั้น: ใช่');
+    if (c.form) {
+      const fin = dmy($('pvFinish').value), sta = dmy($('pvStart').value);
+      if (PV.size === 'S' && !fin) { err.textContent = 'S ต้องมีวันเสร็จ'; err.style.display = 'block'; return; }
+      if (sta && fin && $('pvFinish').value < $('pvStart').value) { err.textContent = 'วันเสร็จอยู่ก่อนวันเริ่ม'; err.style.display = 'block'; return; }
+      const bud = oneLine($('pvBudget').value).replace(/,/g, '');
+      if (bud && !/^\d+(\.\d+)?$/.test(bud)) { err.textContent = 'งบต้องเป็นตัวเลข'; err.style.display = 'block'; return; }
+      L.push('ขนาด: ' + PV.size, 'ผู้รับผิดชอบ: ' + oneLine($('pvOwner').value), 'เริ่ม: ' + sta, 'เสร็จ: ' + fin, 'งบ: ' + bud, 'วิธี: ' + $('pvMethod').value);
+      if (c.step === 2 && $('pvNote') && oneLine($('pvNote').value)) L.push('ผลประเมิน: ' + oneLine($('pvNote').value));
+    }
+    pvSend(L.join('\n'), err);
+  };
+  rj.onclick = () => { why.classList.remove('hide'); rjGo.classList.remove('hide'); why.focus(); };
+  rjGo.onclick = () => {
+    if (!oneLine(why.value)) { err.textContent = 'ใส่เหตุผล'; err.style.display = 'block'; return; }
+    pvSend('#ไม่อนุมัติ ' + j.wo + ' (ขั้น' + c.step + ') เหตุผล: ' + oneLine(why.value), err);
+  };
+  show('pvAct', true);
+}
+// ส่งคำสั่งเข้ากลุ่ม: เปิดจากกลุ่ม = ส่งตรง (ต้องเปิด scope chat_message.write) · ไม่งั้นเลือกกลุ่มด้วย shareTargetPicker
+async function pvSend(text, err) {
+  const btns = document.querySelectorAll('#pvAct button'); btns.forEach(b => { b.disabled = true; });
+  try {
+    let done = false;
+    const cx = liff.getContext ? (liff.getContext() || {}) : {};
+    if (cx.type === 'group' || cx.type === 'room') {
+      try { await liff.sendMessages([{ type: 'text', text: text }]); done = true; } catch (e) { done = false; }
+    }
+    if (!done) {
+      if (!liff.isApiAvailable('shareTargetPicker')) throw new Error('shareTargetPicker ใช้ไม่ได้ในเครื่องนี้');
+      done = !!(await liff.shareTargetPicker([{ type: 'text', text: text }]));
+    }
+    if (!done) { err.textContent = 'ยังไม่ได้ส่ง: กดอีกครั้งแล้วเลือกกลุ่ม ' + GROUP_NAME; err.style.display = 'block'; btns.forEach(b => { b.disabled = false; }); return; }
+    show('pjv', false);
+    $('done').innerHTML = '<b>ส่งแล้ว</b><br>รอบอทตอบผลในกลุ่ม (เปิดหน้านี้ใหม่เพื่อดูขั้นล่าสุด)';
+    show('done', true);
+    if (liff.isInClient()) setTimeout(() => liff.closeWindow(), 3000);
+  } catch (e) {
+    btns.forEach(b => { b.disabled = false; });
+    err.textContent = 'ส่งไม่สำเร็จ: ' + (e && e.message ? e.message : e) + ' · คัดลอกข้อความด้านล่างไปวางในกลุ่มแทนได้';
+    err.style.display = 'block';
+    fallback(text);
+  }
+}
+async function pvOpenFile(id, name, btn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังโหลด…';
+  try {
+    const j = await phPost({ action: 'pjfile', wo: PV.wo, id: id });
+    tokErr(j);
+    if (!j.ok) throw new Error(j.error || 'เปิดไฟล์ไม่ได้');
+    const bin = atob(j.data), arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([arr], { type: j.mime }));
+    const a = document.createElement('a'); a.href = url; a.download = name || j.name || 'file'; a.target = '_blank';
+    document.body.appendChild(a); a.click(); a.remove();
+    btn.textContent = old;
+  } catch (e) { btn.textContent = 'เปิดไม่ได้: ' + (e && e.message ? e.message : e); }
+  btn.disabled = false;
+}
+
 function start() {
   const q = new URLSearchParams(location.search);
+  if (String(q.get('t') || '').toLowerCase() === 'pjview') { pjviewStart(q); return; } // ABN 2.10
   if (String(q.get('t') || '').toLowerCase() === 'route') { routeStart(q); return; } // ABN 2.8
   if (String(q.get('t') || '').toLowerCase() === 'photo') { photoStart(q); return; } // ABN 2.9.1
   if (String(q.get('t') || '').toLowerCase() === 'done') { doneStart(q); return; } // ABN 2.9.2
@@ -1047,7 +1528,20 @@ function start() {
   $('grpHint').textContent = 'กดส่งแล้วเลือกกลุ่ม "' + GROUP_NAME + '" (อยู่ในหมวด กลุ่ม) ติ๊กกลุ่มเดียว ข้อความจะส่งในชื่อของคุณ';
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setType(b.dataset.t)));
   document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', () => { $('eSt').style.display = 'none'; refresh(); }));
-  ['sym', 'why', 'scope', 'stopAt', 'due', 'pmHr'].forEach(id => $(id).addEventListener('input', () => { if (id === 'sym') $('eSym').style.display = 'none'; if (id === 'why') $('eWhy').style.display = 'none'; refresh(); }));
+  ['sym', 'why', 'why2', 'why3', 'scope', 'stopAt', 'due', 'pmHr', 'pjArea', 'pjContact', 'pjLink', 'pjObjSys', 'pjObjOther'].forEach(id => $(id).addEventListener('input', () => {
+    if (id === 'sym') $('eSym').style.display = 'none'; if (id === 'why') $('eWhy').style.display = 'none'; if (id === 'pjArea') $('eArea').style.display = 'none'; if (id === 'pjObjSys' || id === 'pjObjOther') $('eObj').style.display = 'none'; refresh(); }));
+  // ABN 2.10: ฟอร์ม PJ ตาม FM-PMS-126
+  document.querySelectorAll('#pjKind .chip').forEach(c => c.addEventListener('click', () => {
+    pjKind = c.dataset.v; document.querySelectorAll('#pjKind .chip').forEach(x => x.classList.toggle('on', x === c)); $('eKind').style.display = 'none'; refresh(); }));
+  document.querySelectorAll('input[name=urg]').forEach(r => r.addEventListener('change', () => { $('eUrg').style.display = 'none'; refresh(); }));
+  document.querySelectorAll('#pjFlags .chip').forEach(c => c.addEventListener('click', () => { chipToggle('pjFlags', pjFlags, c.dataset.v); refresh(); }));
+  document.querySelectorAll('#pjObj .chip').forEach(c => c.addEventListener('click', () => { chipToggle('pjObj', pjObj, c.dataset.v); $('eObj').style.display = 'none'; refresh(); }));
+  $('dsnDrawPic').addEventListener('click', () => { if (!pics.length) { $('ePic').textContent = 'แนบรูปหน้างานก่อน แล้วกด วาดบนรูปหน้างาน'; $('ePic').style.display = 'block'; return; } drwOpen(pics[0]); });
+  $('dsnDrawBlank').addEventListener('click', () => drwOpen(''));
+  $('dsnIn').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { const d = await shrink(f); drwOpen(d); } catch (err) { /* อ่านรูปไม่ได้ */ } });
+  $('fileIn').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+  drwInit(); drawDsn(); drawFiles();
   $('pmStop').addEventListener('change', () => { $('ePm').style.display = 'none'; refresh(); });
   $('mcInput').addEventListener('input', () => { $('eMc').style.display = 'none'; if (!isRt()) $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ'; drawMcList(); refresh(); });
   document.querySelectorAll('#pmMode .chip').forEach(c => c.addEventListener('click', () => { setPmMode(c.dataset.v === 'rt'); refresh(); })); // ABN 2.8.1
