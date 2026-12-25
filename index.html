@@ -186,11 +186,15 @@ setTimeout(function () {
 <span class="chip" data-v="ปรับปรุง">ปรับปรุง</span>
 </div>
 <div class="err" id="eKind">เลือก ติดตั้ง / สร้าง / ปรับปรุง</div>
-<label class="t" for="pjArea" style="margin-top:12px">พื้นที่ตั้ง / พื้นที่ติดตั้ง <span class="req hide" id="areaReq">*</span></label>
-<input type="text" id="pjArea" list="areaList" maxlength="80" placeholder="อาคาร / ไลน์ / ห้อง เช่น อาคาร A ชั้นลอย">
-<datalist id="areaList"></datalist>
-<div class="hint" id="areaHint">เลือกเครื่องแล้ว ระบบใช้พื้นที่ของเครื่องให้ · งานไม่ผูกเครื่องต้องใส่พื้นที่</div>
-<div class="err" id="eArea">ใส่พื้นที่ (งานไม่ผูกเครื่อง)</div>
+<label class="t" style="margin-top:12px">พื้นที่ตั้ง / พื้นที่ติดตั้ง <span class="req hide" id="areaReq">*</span></label>
+<div class="hint" id="areaHint">เลือกเครื่องแล้ว ระบบใช้พื้นที่ของเครื่องให้ · งานไม่ผูกเครื่องให้เลือกอาคารและพื้นที่</div>
+<div id="areaBox" class="hide">
+<div class="row2"><div><label class="t" for="pjBld">อาคาร</label><select id="pjBld"></select></div>
+<div><label class="t" for="pjAreaSel">พื้นที่</label><select id="pjAreaSel"></select></div></div>
+<input type="text" id="pjBldOther" class="hide" maxlength="40" placeholder="ระบุอาคาร" style="margin-top:6px">
+<input type="text" id="pjArea" class="hide" maxlength="60" placeholder="ระบุพื้นที่ เช่น หน้าห้องล้าง / ชั้นลอยไลน์ 2" style="margin-top:6px">
+</div>
+<div class="err" id="eArea">เลือกอาคาร (งานไม่ผูกเครื่อง)</div>
 <label class="t" for="pjContact" style="margin-top:12px">ผู้รับผิดชอบฝั่งผู้แจ้ง</label>
 <input type="text" id="pjContact" maxlength="60" placeholder="เว้นว่าง = ผู้แจ้ง (คุณ)">
 </div>
@@ -226,6 +230,12 @@ setTimeout(function () {
 <span class="chip multi" data-v="Rule">Rule</span>
 <span class="chip multi" data-v="Safety">Safety</span>
 <span class="chip multi" data-v="Food safety">Food safety</span>
+</div>
+<div id="ruleBox" class="hide" style="margin-top:8px">
+<label class="t">Rule ที่เกี่ยวข้อง <span class="req">*</span></label>
+<div class="chips" id="pjRules"></div>
+<input type="text" id="pjRuleOther" maxlength="60" placeholder="อื่น ๆ ระบุ เช่น ข้อกำหนดลูกค้า" style="margin-top:6px">
+<div class="err" id="eRule">ระบุ Rule เช่น BRC หรือ GHP</div>
 </div>
 <div class="hint">เป็นป้ายกำกับ ไม่ทำให้เป็นงานด่วน P1 · Food safety = ต้องให้ QA ปล่อยก่อนปิดงาน</div>
 </div>
@@ -454,7 +464,7 @@ const LIFF_ID = '2013176204-gWhSfjhB';   // จาก LINE Developers > LIFF
 const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ชื่อกลุ่ม LINE ที่มีบอท (ใช้แสดงคำแนะนำ)
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง/* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.10.2 (25 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.10.3 (25 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15, pjFormReq: true, pjAttachMb: 10, areas: [] }; // ABN 2.10: ข้อมูล FM-PMS-126
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -499,6 +509,7 @@ function tokErr(j) { // ระบบตอบว่า token ใช้ไม่�
 
 let type = 'bm', machine = '', machineName = '', fixedMc = false, safety = '', psKind = '';
 let pics = [], upCode = '', machines = null; // machines = รายชื่อจากชีต Machines (null = ยังโหลดไม่ได้)
+let pjRules = []; // ABN 2.10.3: Rule ที่เลือก
 let pjKind = '', pjFlags = [], pjObj = [], dsnPics = [], dsnCode = '', pjFiles = [], fileCode = ''; // ABN 2.10: ฟอร์ม PJ ตาม FM-PMS-126
 const MAX_DSN = 2, MAX_FILES = 3;
 let pmRoute = false, pmRouteKeep = false, routes = null; // ABN 2.8.1: เปิด PM ทั้งเส้นทาง · routes = [{id, n, k}] จากชีต PM_Route
@@ -528,9 +539,9 @@ function buildText() {
     lines = ['#เปิดงาน', 'ประเภทงาน: PJ', 'เครื่อง: ' + mc, 'งาน: ' + sym];
     if (pjKind) lines.push('ลักษณะงาน: ' + pjKind);
     if (pjUrgV()) lines.push('ระดับความสำคัญ: ' + pjUrgV());
-    if (pjFlags.length) lines.push('ป้ายกำกับ: ' + pjFlags.join(', '));
+    if (pjFlags.length) lines.push('ป้ายกำกับ: ' + pjFlags.map(f => f === 'Rule' && ruleText() ? 'Rule (' + ruleText() + ')' : f).join(', ')); // ABN 2.10.3
     if (objText()) lines.push('หมวดวัตถุประสงค์: ' + objText());
-    if (oneLine($('pjArea').value)) lines.push('พื้นที่: ' + oneLine($('pjArea').value));
+    if (noMc()) { const pl = placeVal(); if (pl.b) lines.push('อาคาร: ' + pl.b); if (pl.a) lines.push('พื้นที่: ' + pl.a); } // ABN 2.10.3
     if (oneLine($('pjContact').value)) lines.push('ผู้รับผิดชอบฝั่งผู้ขอ: ' + oneLine($('pjContact').value));
     if (whyText()) lines.push('ปัญหา/ความจำเป็น: ' + whyText());
     if (scope) lines.push('ขอบเขต: ' + scope);
@@ -568,6 +579,51 @@ function whyText() {
 }
 function chipToggle(boxId, arr, v) { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v);
   document.querySelectorAll('#' + boxId + ' .chip').forEach(x => x.classList.toggle('on', arr.indexOf(x.dataset.v) >= 0)); }
+// ABN 2.10.3: อาคาร → พื้นที่ จากชีต Machines (FORM_CFG.places) + อื่น ๆ ระบุเอง
+const OTHER = '__other';
+function placeList() { return Array.isArray(FORM_CFG.places) ? FORM_CFG.places : []; }
+function opt(sel, v, t) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }
+function placeFill() {
+  const sel = $('pjBld'); if (!sel) return;
+  const cur = sel.value; sel.innerHTML = '';
+  opt(sel, '', '— เลือกอาคาร —');
+  placeList().forEach(p => opt(sel, p.b, p.b));
+  opt(sel, OTHER, 'อื่น ๆ (ระบุ)');
+  if ([].some.call(sel.options, o => o.value === cur)) sel.value = cur;
+  placeAreas();
+}
+function placeAreas() {
+  const b = $('pjBld').value, sel = $('pjAreaSel'), cur = sel.value;
+  const p = placeList().find(x => x.b === b);
+  sel.innerHTML = '';
+  opt(sel, '', b ? '— ไม่ระบุพื้นที่ —' : '— เลือกอาคารก่อน —');
+  (p ? p.a : []).forEach(a => opt(sel, a, a));
+  if (b) opt(sel, OTHER, 'อื่น ๆ (ระบุ)');
+  sel.disabled = !b;
+  if (b === OTHER) sel.value = OTHER; else if ([].some.call(sel.options, o => o.value === cur)) sel.value = cur;
+}
+function placeRefresh() {
+  const on = type === 'pj' && noMc();
+  show('areaBox', on);
+  if (!on) return;
+  show('pjBldOther', $('pjBld').value === OTHER);
+  show('pjArea', $('pjAreaSel').value === OTHER);
+}
+function placeVal() {
+  const b = $('pjBld').value === OTHER ? oneLine($('pjBldOther').value) : $('pjBld').value;
+  const a = $('pjAreaSel').value === OTHER ? oneLine($('pjArea').value) : $('pjAreaSel').value;
+  return { b: b, a: a };
+}
+// ABN 2.10.3: Rule ต้องระบุ เช่น BRC / GHP
+function ruleFill() {
+  const box = $('pjRules'); if (!box) return;
+  const list = Array.isArray(FORM_CFG.pjRules) && FORM_CFG.pjRules.length ? FORM_CFG.pjRules : ['BRC', 'GHP', 'GMP', 'HACCP'];
+  box.innerHTML = '';
+  pjRules = pjRules.filter(r => list.indexOf(r) >= 0);
+  list.forEach(r => { const c = document.createElement('span'); c.className = 'chip multi' + (pjRules.indexOf(r) >= 0 ? ' on' : ''); c.dataset.v = r; c.textContent = r;
+    c.onclick = () => { chipToggle('pjRules', pjRules, r); $('eRule').style.display = 'none'; refresh(); }; box.appendChild(c); });
+}
+function ruleText() { return pjRules.concat(oneLine($('pjRuleOther').value).replace(/[(),]/g, ' ').replace(/\s+/g, ' ').trim() || []).join(' / '); }
 function drawDsn() {
   $('dsnPics').innerHTML = '';
   dsnPics.forEach((d, i) => {
@@ -698,6 +754,7 @@ function refresh() {
   show('stopBox', type === 'bm' && status() === 'BM');
   $('mcInput').disabled = noMc();
   $('areaReq').classList.toggle('hide', !(type === 'pj' && noMc() && FORM_CFG.pjFormReq)); // ABN 2.10
+  placeRefresh(); show('ruleBox', pjFlags.indexOf('Rule') >= 0); // ABN 2.10.3
   show('pjObjSys', pjObj.indexOf('งานระบบ') >= 0); show('pjObjOther', pjObj.indexOf('อื่นๆ') >= 0);
   $('pv').textContent = buildText();
 }
@@ -754,7 +811,8 @@ function validate() {
       const objErr = !pjObj.length ? 'เลือกวัตถุประสงค์อย่างน้อย 1 ข้อ' : (pjObj.indexOf('งานระบบ') >= 0 && !oneLine($('pjObjSys').value) ? 'ระบุงานระบบ (เช่น ลมอัด / ไฟฟ้า)' :
         (pjObj.indexOf('อื่นๆ') >= 0 && !oneLine($('pjObjOther').value) ? 'ระบุวัตถุประสงค์อื่นๆ' : ''));
       bad('eObj', !!objErr, objErr);
-      bad('eArea', noMc() && !oneLine($('pjArea').value));
+      bad('eArea', noMc() && !placeVal().b);
+      bad('eRule', pjFlags.indexOf('Rule') >= 0 && !ruleText()); // ABN 2.10.3
     }
     const lk = oneLine($('pjLink').value);
     if (lk && !/^https:\/\//i.test(lk)) { $('eFile').textContent = 'ลิงก์แบบต้องขึ้นต้นด้วย https://'; $('eFile').style.display = 'block'; ok = false; }
@@ -794,7 +852,7 @@ async function loadMachines() {
     if (j.ok && Array.isArray(j.machines) && j.machines.length) {
       machines = j.machines;
       if (j.form) { Object.assign(FORM_CFG, j.form); if (['bm', 'pj', 'ps', 'pm'].indexOf(type) >= 0) setType(type); } // ABN 2.7
-      if (j.form && Array.isArray(j.form.areas)) { const dl = $('areaList'); dl.innerHTML = ''; j.form.areas.forEach(a => { const o = document.createElement('option'); o.value = a; dl.appendChild(o); }); drawFiles(); } // ABN 2.10
+      if (j.form) { placeFill(); ruleFill(); drawFiles(); } // ABN 2.10.3: อาคาร / พื้นที่ + รายการ Rule
       $('mcHint').textContent = 'พิมพ์แล้วเลือกจากรายการ (' + machines.length + ' เครื่อง)';
       if (isRt()) setPmMode(true, true);
       drawMcList();
@@ -1598,13 +1656,16 @@ function start() {
   $('grpHint').textContent = 'กดส่งแล้วเลือกกลุ่ม "' + GROUP_NAME + '" (อยู่ในหมวด กลุ่ม) ติ๊กกลุ่มเดียว ข้อความจะส่งในชื่อของคุณ';
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setType(b.dataset.t)));
   document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', () => { $('eSt').style.display = 'none'; refresh(); }));
-  ['sym', 'why', 'why2', 'why3', 'scope', 'stopAt', 'due', 'pmHr', 'pjArea', 'pjContact', 'pjLink', 'pjObjSys', 'pjObjOther'].forEach(id => $(id).addEventListener('input', () => {
-    if (id === 'sym') $('eSym').style.display = 'none'; if (id === 'why') $('eWhy').style.display = 'none'; if (id === 'pjArea') $('eArea').style.display = 'none'; if (id === 'pjObjSys' || id === 'pjObjOther') $('eObj').style.display = 'none'; refresh(); }));
+  ['sym', 'why', 'why2', 'why3', 'scope', 'stopAt', 'due', 'pmHr', 'pjArea', 'pjBldOther', 'pjRuleOther', 'pjContact', 'pjLink', 'pjObjSys', 'pjObjOther'].forEach(id => $(id).addEventListener('input', () => {
+    if (id === 'sym') $('eSym').style.display = 'none'; if (id === 'why') $('eWhy').style.display = 'none'; if (id === 'pjArea' || id === 'pjBldOther') $('eArea').style.display = 'none'; if (id === 'pjRuleOther') $('eRule').style.display = 'none'; if (id === 'pjObjSys' || id === 'pjObjOther') $('eObj').style.display = 'none'; refresh(); }));
   // ABN 2.10: ฟอร์ม PJ ตาม FM-PMS-126
   document.querySelectorAll('#pjKind .chip').forEach(c => c.addEventListener('click', () => {
     pjKind = c.dataset.v; document.querySelectorAll('#pjKind .chip').forEach(x => x.classList.toggle('on', x === c)); $('eKind').style.display = 'none'; refresh(); }));
   document.querySelectorAll('input[name=urg]').forEach(r => r.addEventListener('change', () => { $('eUrg').style.display = 'none'; refresh(); }));
   document.querySelectorAll('#pjFlags .chip').forEach(c => c.addEventListener('click', () => { chipToggle('pjFlags', pjFlags, c.dataset.v); refresh(); }));
+  $('pjBld').addEventListener('change', () => { $('eArea').style.display = 'none'; placeAreas(); refresh(); }); // ABN 2.10.3
+  $('pjAreaSel').addEventListener('change', () => refresh());
+  placeFill(); ruleFill();
   document.querySelectorAll('#pjObj .chip').forEach(c => c.addEventListener('click', () => { chipToggle('pjObj', pjObj, c.dataset.v); $('eObj').style.display = 'none'; refresh(); }));
   $('dsnDrawPic').addEventListener('click', () => { if (!pics.length) { $('ePic').textContent = 'แนบรูปหน้างานก่อน แล้วกด วาดบนรูปหน้างาน'; $('ePic').style.display = 'block'; return; } drwOpen(pics[0]); });
   $('dsnDrawBlank').addEventListener('click', () => drwOpen(''));
