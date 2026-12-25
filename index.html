@@ -98,6 +98,7 @@ input[type=date],input[type=number],select{width:100%;font:inherit;padding:10px 
 .pvbtn.pri{background:var(--pur);border-color:var(--pur);color:#fff}
 .pvbtn.bad{border-color:var(--red);color:var(--red)}
 .pvbtn:disabled{opacity:.5}
+.pvPanel{margin-top:10px}.pick .chips{gap:6px}.pick .chip{padding:5px 11px;font-size:13px}
 #drw{position:fixed;inset:0;background:#0F141A;z-index:60;display:flex;flex-direction:column}
 #drw .top{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:10px 12px;font-size:15px}
 #drw button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;font:inherit;font-size:14px;min-height:40px;padding:0 12px}
@@ -453,7 +454,7 @@ const LIFF_ID = '2013176204-gWhSfjhB';   // จาก LINE Developers > LIFF
 const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ชื่อกลุ่ม LINE ที่มีบอท (ใช้แสดงคำแนะนำ)
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง/* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.10 (24 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.10.2 (25 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15, pjFormReq: true, pjAttachMb: 10, areas: [] }; // ABN 2.10: ข้อมูล FM-PMS-126
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -1409,61 +1410,130 @@ function pvRender(j) {
 }
 function dmy(v) { if (!v) return ''; const p = v.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
 function ymd(v) { const m = String(v || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+// ABN 2.10.2: เลือกการดำเนินการก่อน (อนุมัติ / ไม่อนุมัติ / ขอข้อมูล / นัดสำรวจ) · ผู้รับผิดชอบ / ผู้สำรวจ เลือกจากรายชื่อ กรองตามทีม
+function pvPicker(people, blank) {
+  const box = el('div', 'pick');
+  const ppl = people || [];
+  if (!ppl.length) { // ไม่มีรายชื่อ: พิมพ์ชื่อเอง
+    const t = el('input'); t.type = 'text'; t.maxLength = 60; t.placeholder = 'ชื่อจริงในระบบ · ' + blank; box.appendChild(t);
+    return { box: box, val: () => oneLine(t.value), set: v => { t.value = v || ''; } };
+  }
+  const teams = ppl.map(x => x.t).filter((x, i, a) => a.indexOf(x) === i);
+  const ch = el('div', 'chips'); box.appendChild(ch);
+  const sel = el('select'); sel.style.marginTop = '6px'; box.appendChild(sel);
+  const other = el('input'); other.type = 'text'; other.maxLength = 60; other.placeholder = 'พิมพ์ชื่อจริงในระบบ'; other.className = 'hide'; other.style.marginTop = '6px'; box.appendChild(other);
+  let team = '', cur = '';
+  const fill = () => {
+    sel.innerHTML = '';
+    const o0 = el('option', '', '— ' + blank + ' —'); o0.value = ''; sel.appendChild(o0);
+    ppl.filter(x => !team || x.t === team).forEach(x => { const o = el('option', '', x.n + (team ? '' : ' · ' + x.t) + (x.r ? ' (' + x.r + ')' : '')); o.value = x.n; sel.appendChild(o); });
+    const oo = el('option', '', 'อื่น ๆ (พิมพ์ชื่อ)'); oo.value = '__other'; sel.appendChild(oo);
+    if (cur && [].some.call(sel.options, o => o.value === cur)) sel.value = cur; else if (cur && cur !== '__other') sel.value = '';
+    other.classList.toggle('hide', sel.value !== '__other');
+  };
+  ['ทั้งหมด'].concat(teams).forEach((t, i) => {
+    const c = el('span', 'chip' + (i ? '' : ' on'), t + ' (' + (i ? ppl.filter(x => x.t === t).length : ppl.length) + ')');
+    c.onclick = () => { team = i ? t : ''; ch.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); fill(); };
+    ch.appendChild(c);
+  });
+  sel.onchange = () => { cur = sel.value; other.classList.toggle('hide', cur !== '__other'); if (cur === '__other') other.focus(); };
+  fill();
+  return { box: box,
+    val: () => (sel.value === '__other' ? oneLine(other.value) : sel.value),
+    set: v => { if (!v) return; if (ppl.some(x => x.n === v)) { cur = v; fill(); } else { cur = '__other'; fill(); sel.value = '__other'; other.value = v; other.classList.remove('hide'); } } };
+}
 function pvActions(j) {
   const a = $('pvAct'); a.innerHTML = '';
   const c = j.can || {};
   if (!c.approve) { show('pvAct', false); return; }
   a.appendChild(el('label', 't', (c.override ? 'อนุมัติข้ามขั้น (ED / EM)' : 'ขั้นของคุณ: ' + c.stepName)));
   if (c.override) a.appendChild(el('div', 'warn', 'งานนี้รอ ' + c.stepName + ' อยู่ · กดอนุมัติ = ระบบบันทึกว่าข้ามขั้น'));
-  const form = el('div');
+  const d = j.def || {};
+  const err = el('div', 'err');
+  const bad = m => { err.textContent = m; err.style.display = 'block'; };
+  // ตัวเลือกการดำเนินการ
+  const acts = [['ap', c.approveLabel || 'อนุมัติ'], ['rj', c.rejectLabel || 'ไม่อนุมัติ']];
+  if (c.info) acts.push(['info', 'ขอข้อมูลเพิ่ม']);
+  if (c.survey) acts.push(['sv', 'นัดสำรวจ']);
+  a.appendChild(el('div', 'sub', 'เลือกการดำเนินการ'));
+  const ch = el('div', 'chips lg'); ch.id = 'pvDo'; a.appendChild(ch);
+  const P = {};
+  acts.forEach(x => { const e = el('span', 'chip', x[1]); e.dataset.v = x[0]; ch.appendChild(e); P[x[0]] = el('div', 'pvPanel hide'); });
+  // อนุมัติ
+  const pa = P.ap;
+  let owner = null;
   if (c.form) {
-    const d = j.def || {};
-    form.innerHTML = '<div class="sub">ขนาดงาน</div><div class="chips lg" id="pvSize"><span class="chip" data-v="S">S ทำเอง</span><span class="chip" data-v="L">L โอนเป็นโครงการ</span></div>' +
+    pa.innerHTML = '<div class="sub">ขนาดงาน</div><div class="chips lg" id="pvSize"><span class="chip" data-v="S">S ทำเอง</span><span class="chip" data-v="L">L โอนเป็นโครงการ</span></div>' +
       '<div class="hint" id="pvSizeHint"></div>' +
       '<div class="row2" style="margin-top:8px"><div><label class="t" for="pvStart">เริ่ม</label><input type="date" id="pvStart"></div><div><label class="t" for="pvFinish">เสร็จ</label><input type="date" id="pvFinish"></div></div>' +
-      '<label class="t" for="pvOwner" style="margin-top:8px">ผู้รับผิดชอบ</label><input type="text" id="pvOwner" maxlength="60" placeholder="ชื่อจริงในระบบ เว้นว่าง = ช่างที่กดรับงาน">' +
+      '<label class="t" style="margin-top:8px">มอบหมายผู้รับผิดชอบ</label><div id="pvOwnerBox"></div>' +
       '<div class="row2" style="margin-top:8px"><div><label class="t" for="pvBudget">งบ (บาท)</label><input type="text" id="pvBudget" inputmode="decimal" maxlength="12"></div>' +
       '<div><label class="t" for="pvMethod">วิธี</label><select id="pvMethod"><option>ทำเอง</option><option>จ้าง</option><option>ผสม</option></select></div></div>' +
       (c.step === 2 ? '<label class="t" for="pvNote" style="margin-top:8px">ผลประเมิน (ไม่บังคับ)</label><input type="text" id="pvNote" maxlength="150" placeholder="ทำได้ ใช้วัสดุในสโตร์">' : '');
-    a.appendChild(form);
+    owner = pvPicker(j.people, 'เว้นว่าง = ช่างที่กดรับงาน');
+    pa.querySelector('#pvOwnerBox').appendChild(owner.box);
+  }
+  const apGo = el('button', 'pvbtn pri', 'ยืนยัน' + (c.approveLabel || 'อนุมัติ')); apGo.type = 'button'; apGo.style.cssText = 'width:100%;margin-top:10px'; pa.appendChild(apGo);
+  // ไม่อนุมัติ
+  const why = el('textarea'); why.maxLength = 200; why.placeholder = 'เหตุผล (บังคับ)'; P.rj.appendChild(why);
+  const rjGo = el('button', 'pvbtn bad', 'ยืนยัน' + (c.rejectLabel || 'ไม่อนุมัติ')); rjGo.type = 'button'; rjGo.style.cssText = 'width:100%;margin-top:8px'; P.rj.appendChild(rjGo);
+  // ขอข้อมูลเพิ่ม
+  let q = null;
+  if (c.info) {
+    q = el('textarea'); q.maxLength = 200; q.placeholder = 'คำถามถึงผู้แจ้ง เช่น ขอขนาดพื้นที่ / จำนวนที่ต้องการ'; P.info.appendChild(q);
+    const qb = el('button', 'pvbtn', 'ส่งคำถามเข้ากลุ่ม'); qb.type = 'button'; qb.style.cssText = 'width:100%;margin-top:8px'; P.info.appendChild(qb);
+    qb.onclick = () => { err.style.display = 'none'; if (!oneLine(q.value)) return bad('พิมพ์คำถาม'); pvSend('#ขอข้อมูล ' + j.wo + ' ' + oneLine(q.value), err); };
+  }
+  // นัดสำรวจ
+  if (c.survey) {
+    const tm = new Date(Date.now() + 864e5), p2 = n => ('0' + n).slice(-2);
+    P.sv.innerHTML = '<div class="row2"><div><label class="t" for="pvSvDate">วันนัด</label><input type="date" id="pvSvDate"></div><div><label class="t" for="pvSvTime">เวลา</label><input type="time" id="pvSvTime" value="10:00"></div></div>' +
+      '<label class="t" style="margin-top:8px">ผู้สำรวจ</label><div id="pvSvBox"></div>';
+    P.sv.querySelector('#pvSvDate').value = tm.getFullYear() + '-' + p2(tm.getMonth() + 1) + '-' + p2(tm.getDate());
+    const sur = pvPicker(j.people, 'เว้นว่าง = ตัวฉันเอง');
+    P.sv.querySelector('#pvSvBox').appendChild(sur.box);
+    const sb = el('button', 'pvbtn pri', 'ส่งนัดสำรวจ'); sb.type = 'button'; sb.style.cssText = 'width:100%;margin-top:10px'; P.sv.appendChild(sb);
+    sb.onclick = () => {
+      err.style.display = 'none';
+      const dt = $('pvSvDate').value, t = $('pvSvTime').value;
+      if (!dt) return bad('เลือกวันนัด');
+      const today = new Date(), td = today.getFullYear() + '-' + p2(today.getMonth() + 1) + '-' + p2(today.getDate());
+      if (dt < td) return bad('วันนัดอยู่ก่อนวันนี้');
+      pvSend('#นัดสำรวจ ' + j.wo + ' ' + dmy(dt) + (t ? ' ' + t : '') + (sur.val() ? ' ' + sur.val() : ''), err);
+    };
+  }
+  acts.forEach(x => a.appendChild(P[x[0]]));
+  a.appendChild(err);
+  a.appendChild(el('div', 'hint', 'กดยืนยันแล้วส่งข้อความเข้ากลุ่มในชื่อของคุณ (ถ้าเปิดจากแชทอื่น ให้เลือกกลุ่ม "' + GROUP_NAME + '") บอทบันทึกและตอบการ์ดขั้นถัดไป'));
+  const pick = v => { err.style.display = 'none'; ch.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x.dataset.v === v)); acts.forEach(x => P[x[0]].classList.toggle('hide', x[0] !== v)); };
+  ch.querySelectorAll('.chip').forEach(x => x.addEventListener('click', () => pick(x.dataset.v)));
+  pick('ap');
+  if (c.form) {
     PV.size = d.size || 'S';
     const setSize = v => { PV.size = v; document.querySelectorAll('#pvSize .chip').forEach(x => x.classList.toggle('on', x.dataset.v === v));
       $('pvSizeHint').textContent = v === 'S' ? 'S = ทำเองทั้งหมด ไม่เปิด PR/PO งบไม่เกิน ' + Number(d.sMaxBudget || 10000).toLocaleString() + ' บาท เสร็จภายใน ' + (d.sMaxDays || 5) + ' วันทำการ (ต้องมีวันเสร็จ)' : 'L = เปิด PR/PO · จ้างผู้รับเหมา · งบเกินเกณฑ์ · เกินวันทำการ · ส่งมอบหลายส่วน → โอนไประบบบริหารโครงการ'; };
     document.querySelectorAll('#pvSize .chip').forEach(x => x.addEventListener('click', () => setSize(x.dataset.v)));
     setSize(PV.size);
-    $('pvStart').value = ymd(d.start); $('pvFinish').value = ymd(d.finish); $('pvOwner').value = d.owner || ''; $('pvBudget').value = d.budget || ''; $('pvMethod').value = d.method || 'ทำเอง';
+    $('pvStart').value = ymd(d.start); $('pvFinish').value = ymd(d.finish); owner.set(d.owner || ''); $('pvBudget').value = d.budget || ''; $('pvMethod').value = d.method || 'ทำเอง';
   }
-  const err = el('div', 'err'); a.appendChild(err);
-  const row = el('div', 'btn2');
-  const ap = el('button', 'pvbtn pri', c.approveLabel || 'อนุมัติ'); ap.type = 'button';
-  const rj = el('button', 'pvbtn bad', c.rejectLabel || 'ไม่อนุมัติ'); rj.type = 'button';
-  row.appendChild(ap); row.appendChild(rj); a.appendChild(row);
-  const why = el('textarea'); why.className = 'hide'; why.maxLength = 200; why.placeholder = 'เหตุผล (บังคับ)'; why.style.marginTop = '8px'; a.appendChild(why);
-  const rjGo = el('button', 'pvbtn bad hide', 'ยืนยัน' + (c.rejectLabel || 'ไม่อนุมัติ')); rjGo.type = 'button'; rjGo.style.cssText = 'width:100%;margin-top:8px'; a.appendChild(rjGo);
-  if (c.info) {
-    const q = el('input'); q.type = 'text'; q.maxLength = 200; q.placeholder = 'ขอข้อมูลเพิ่มจากผู้แจ้ง (พิมพ์คำถาม)'; q.style.marginTop = '12px'; a.appendChild(q);
-    const qb = el('button', 'pvbtn', 'ส่งคำถามเข้ากลุ่ม'); qb.type = 'button'; qb.style.cssText = 'width:100%;margin-top:8px'; a.appendChild(qb);
-    qb.onclick = () => { if (!oneLine(q.value)) { err.textContent = 'พิมพ์คำถาม'; err.style.display = 'block'; return; } pvSend('#ขอข้อมูล ' + j.wo + ' ' + oneLine(q.value), err); };
-  }
-  a.appendChild(el('div', 'hint', 'กดแล้วส่งข้อความเข้ากลุ่มในชื่อของคุณ (ถ้าเปิดจากแชทอื่น ให้เลือกกลุ่ม "' + GROUP_NAME + '") บอทบันทึกและตอบการ์ดขั้นถัดไป'));
-  ap.onclick = () => {
+  apGo.onclick = () => {
     err.style.display = 'none';
     const L = ['#อนุมัติ ' + j.wo + ' (ขั้น' + c.step + ')'];
     if (c.override) L.push('ข้ามขั้น: ใช่');
     if (c.form) {
       const fin = dmy($('pvFinish').value), sta = dmy($('pvStart').value);
-      if (PV.size === 'S' && !fin) { err.textContent = 'S ต้องมีวันเสร็จ'; err.style.display = 'block'; return; }
-      if (sta && fin && $('pvFinish').value < $('pvStart').value) { err.textContent = 'วันเสร็จอยู่ก่อนวันเริ่ม'; err.style.display = 'block'; return; }
+      if (PV.size === 'S' && !fin) return bad('S ต้องมีวันเสร็จ');
+      if (sta && fin && $('pvFinish').value < $('pvStart').value) return bad('วันเสร็จอยู่ก่อนวันเริ่ม');
       const bud = oneLine($('pvBudget').value).replace(/,/g, '');
-      if (bud && !/^\d+(\.\d+)?$/.test(bud)) { err.textContent = 'งบต้องเป็นตัวเลข'; err.style.display = 'block'; return; }
-      L.push('ขนาด: ' + PV.size, 'ผู้รับผิดชอบ: ' + oneLine($('pvOwner').value), 'เริ่ม: ' + sta, 'เสร็จ: ' + fin, 'งบ: ' + bud, 'วิธี: ' + $('pvMethod').value);
+      if (bud && !/^\d+(\.\d+)?$/.test(bud)) return bad('งบต้องเป็นตัวเลข');
+      L.push('ขนาด: ' + PV.size, 'ผู้รับผิดชอบ: ' + owner.val(), 'เริ่ม: ' + sta, 'เสร็จ: ' + fin, 'งบ: ' + bud, 'วิธี: ' + $('pvMethod').value);
       if (c.step === 2 && $('pvNote') && oneLine($('pvNote').value)) L.push('ผลประเมิน: ' + oneLine($('pvNote').value));
     }
     pvSend(L.join('\n'), err);
   };
-  rj.onclick = () => { why.classList.remove('hide'); rjGo.classList.remove('hide'); why.focus(); };
   rjGo.onclick = () => {
-    if (!oneLine(why.value)) { err.textContent = 'ใส่เหตุผล'; err.style.display = 'block'; return; }
+    err.style.display = 'none';
+    if (!oneLine(why.value)) return bad('ใส่เหตุผล');
     pvSend('#ไม่อนุมัติ ' + j.wo + ' (ขั้น' + c.step + ') เหตุผล: ' + oneLine(why.value), err);
   };
   show('pvAct', true);
