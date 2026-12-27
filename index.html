@@ -138,6 +138,15 @@ input[type=date]{min-width:0;max-width:100%}
 .isrow b{display:block;font-size:14px}.isrow span{display:block;font-size:12px;color:var(--mut)}
 .pmt{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:14px}
 .pmt input{width:18px;height:18px;margin-top:2px;flex:none}
+.plist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px;max-height:420px;overflow-y:auto}
+.prow{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.prow:last-child{border-bottom:0}
+.prow.on{background:#E8EEF5}
+.prow input[type=radio]{width:18px;height:18px;flex:none}
+.prow .who{flex:1;min-width:0}.prow .who b{display:block;font-weight:600;font-size:15px}.prow .who span{display:block;font-size:12px;color:var(--mut)}
+.hlp{display:flex;gap:4px;align-items:center;font-size:12px;color:#0F766E;flex:none}.hlp input{width:18px;height:18px}
+.bdg{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;flex:none}
+.bdg.free{color:#0F766E;background:#DDF1EE}.bdg.busy{color:#92400E;background:#FEF3C7}.bdg.late{color:#B42318;background:#FDECEC}
 </style>
 <script>
 /* ตัวตรวจปัญหา: แสดงสาเหตุบนจอแทนการค้างที่ "กำลังเปิดฟอร์ม…" */
@@ -389,6 +398,54 @@ setTimeout(function () {
 <div class="card"><div id="phWo" style="font-weight:700;font-size:17px"></div><div id="phInfo" class="hint" style="margin-top:4px"></div></div>
 <div id="phList" style="display:flex;flex-direction:column;gap:14px"></div>
 </section>
+<section id="tkf" class="hide" style="display:flex;flex-direction:column;gap:14px"><!-- ABN 2.10.6: มอบหมายงาน TK (?t=tk) -->
+<div class="card">
+<label class="t" for="tkTitle">งานที่มอบหมาย <span class="req">*</span></label>
+<input type="text" id="tkTitle" maxlength="150" placeholder="ทำความสะอาดและติดป้ายชี้บ่งตู้ไฟ MDB อาคาร 2">
+<div class="err" id="eTkTitle">บอกงานให้ชัด อย่างน้อย 5 ตัวอักษร</div>
+<label class="t" style="margin-top:12px">หมวด <span class="req">*</span></label>
+<div class="chips" id="tkCat"></div>
+<div class="err" id="eTkCat">เลือกหมวด</div>
+<label class="t" for="tkDetail" style="margin-top:12px">รายละเอียด / สิ่งที่ต้องได้</label>
+<textarea id="tkDetail" maxlength="300" placeholder="เช็ดฝุ่นในตู้ ติดป้ายชื่อเบรกเกอร์ทุกตัว ถ่ายรูปก่อน-หลัง"></textarea>
+<label class="t" for="tkPlace" style="margin-top:12px">เครื่อง / พื้นที่ (ไม่บังคับ)</label>
+<input type="text" id="tkPlace" maxlength="80" placeholder="อาคาร 2 · ห้องไฟฟ้า MDB">
+</div>
+<div class="card">
+<label class="t">มอบหมายให้ <span class="req">*</span></label>
+<div class="chips pick" id="tkTeam"></div>
+<input type="text" id="tkFind" placeholder="ค้นชื่อ" style="margin-top:8px" autocomplete="off">
+<div id="tkPeople" class="plist"></div>
+<div class="hint">ผู้รับผิดชอบ 1 คน (รับผิดชอบผลงาน + กดรับทราบ) · ผู้ช่วยเลือกได้หลายคน · ตัวเลขค้างช่วยกระจายงาน</div>
+<div class="err" id="eTkOwner">เลือกผู้รับผิดชอบ</div>
+</div>
+<div class="card">
+<div class="row2"><div><label class="t" for="tkDue">กำหนดเสร็จ <span class="req">*</span></label><input type="date" id="tkDue"></div>
+<div><label class="t" for="tkTime">ภายในเวลา</label><input type="time" id="tkTime"></div></div>
+<div class="err" id="eTkDue">ใส่วันกำหนดเสร็จ (ต้องไม่ผ่านไปแล้ว)</div>
+<label class="t" style="margin-top:12px">ความเร่งด่วน <span class="req">*</span></label>
+<div class="chips" id="tkUrg"><span class="chip" data-v="ด่วน">ด่วน (วันนี้)</span><span class="chip on" data-v="ปกติ">ปกติ</span><span class="chip" data-v="เมื่อว่าง">ทำเมื่อว่าง</span></div>
+<label class="t" style="margin-top:12px">หลักฐานตอนเสร็จ</label>
+<div class="chips" id="tkProof"><span class="chip on" data-v="ต้องมีรูป">ต้องมีรูป</span><span class="chip" data-v="ไม่ต้องมีรูป">ไม่ต้องมีรูป</span></div>
+<div class="hint">ต้องมีรูป = ผู้รับกดเสร็จไม่ได้จนกว่าจะแนบรูปหลังทำ</div>
+</div>
+<div id="tkPicSlot"></div>
+<div class="err" id="eTk"></div>
+<div class="card"><label class="t">ข้อความที่จะส่งเข้ากลุ่ม</label><pre id="tkPv"></pre><div class="hint" id="tkGrpTo"></div></div>
+</section>
+<section id="as" class="hide" style="display:flex;flex-direction:column;gap:14px"><!-- ABN 2.10.6: มอบหมายงานซ่อม (?t=assign&wo=) -->
+<div class="card"><div class="mc" id="asWo"></div><div class="mcn" id="asInfo"></div><pre id="asSym" style="margin-top:8px"></pre><div class="chips" id="asTags" style="margin-top:8px"></div></div>
+<div class="card">
+<label class="t">มอบหมายให้ <span class="req">*</span></label>
+<div class="chips pick" id="asTeam"></div>
+<input type="text" id="asFind" placeholder="ค้นชื่อ" style="margin-top:8px" autocomplete="off">
+<div id="asPeople" class="plist"></div>
+<div class="hint">สถานะช่างดูจากใบงานที่ยังเปิดในชื่อคนนั้น · กะดูจากชีต Users</div>
+<div class="err" id="eAsWho">เลือกช่าง</div>
+</div>
+<div class="card"><label class="t" for="asNote">หมายเหตุถึงช่าง (ไม่บังคับ)</label><input type="text" id="asNote" maxlength="150" placeholder="ไปก่อน มีสายพานสำรองที่สโตร์ชั้น 2"></div>
+<div class="card"><label class="t">ข้อความที่จะส่งเข้ากลุ่ม</label><pre id="asPv"></pre><div class="hint" id="asGrpTo"></div></div>
+</section>
 <section id="dn" class="hide" style="display:flex;flex-direction:column;gap:14px">
 <div class="card"><div class="mc" id="dnWo"></div><div class="mcn" id="dnInfo"></div><pre id="dnSym" style="margin-top:8px"></pre></div>
 <!-- ABN 2.10.5: ฟอร์มบันทึกงานร่วม BM/CM · PS · PM · PJ · PS เบิกวัสดุ (เลือกผลก่อน ช่องที่ต้องกรอกเปลี่ยนตามผล) -->
@@ -480,7 +537,7 @@ setTimeout(function () {
 <div class="err" id="eDnPmState">เลือกสภาพเครื่อง</div>
 <div class="hint">ใบ PM นี้ปิดได้ตามปกติ · ใบ CM ใหม่ผูกกับเลข PM นี้</div>
 </div>
-<div class="card dnP" id="dnPjProgCard" data-m="pj.prog">
+<div class="card dnP" id="dnPjProgCard" data-m="pj.prog tk.prog">
 <label class="t">ความคืบหน้า <span class="req">*</span> <span class="mcn" id="dnPjPrev"></span></label>
 <div class="chips lg" id="dnPjPct"><span class="chip" data-v="25">25%</span><span class="chip" data-v="50">50%</span><span class="chip" data-v="75">75%</span><span class="chip" data-v="90">90%</span></div>
 <input type="number" id="dnPjPctIn" min="1" max="99" inputmode="numeric" placeholder="หรือพิมพ์ % (1–99)" style="margin-top:8px">
@@ -490,12 +547,14 @@ setTimeout(function () {
 <div class="err" id="eDnPjDid">บอกสิ่งที่ทำ อย่างน้อย 5 ตัวอักษร</div>
 <label class="t" for="dnPjHelp" style="margin-top:10px">ปัญหา / สิ่งที่ต้องการช่วย</label>
 <input type="text" id="dnPjHelp" maxlength="150" placeholder="ขอหยุดไลน์ 30 นาที">
+<div id="dnPjPlanBox">
 <label class="t" style="margin-top:10px">แผนเสร็จ <span class="mcn" id="dnPjDue"></span></label>
 <div class="chips" id="dnPjPlan"><span class="chip on" data-v="">ตามแผน</span><span class="chip" data-v="เลื่อน">ขอเลื่อนแผน</span></div>
 <div id="dnPjRpBox" class="hide" style="margin-top:8px"><div class="row2"><div><label class="t" for="dnPjRpDate">เสร็จใหม่</label><input type="date" id="dnPjRpDate"></div>
 <div><label class="t" for="dnPjRpWhy">เหตุผล</label><input type="text" id="dnPjRpWhy" maxlength="100" placeholder="รอของจากผู้ขาย"></div></div>
 <div class="err" id="eDnPjRp">ใส่วันเสร็จใหม่และเหตุผล</div></div>
 <div class="hint" id="dnPjRpHint"></div>
+</div>
 </div>
 <div class="card dnP" id="dnPjWaitCard" data-m="pj.pjwait">
 <label class="t">รออะไร <span class="req">*</span></label>
@@ -508,7 +567,7 @@ setTimeout(function () {
 <textarea id="dnFound" maxlength="300" placeholder="ลูกปืนมอเตอร์แตก ต้องเปลี่ยนมอเตอร์"></textarea>
 <div class="err" id="eDnFound">บอกสิ่งที่พบ อย่างน้อย 5 ตัวอักษร</div>
 </div>
-<div class="card dnP" id="dnItemsCard" data-m="fix.wait ps.wait pm.wait pj.pjwait psreq.wait">
+<div class="card dnP" id="dnItemsCard" data-m="fix.wait ps.wait pm.wait pj.pjwait psreq.wait tk.wait">
 <label class="t"><span id="dnItemsLbl">อะไหล่ที่รอ</span> <span class="req">*</span></label>
 <div id="dnItems" class="flist" style="margin-top:0"></div>
 <button type="button" class="allbtn" id="dnItemAdd">+ เพิ่มรายการ</button>
@@ -554,6 +613,27 @@ setTimeout(function () {
 <input type="text" id="dnPjCost" inputmode="decimal" maxlength="15" placeholder="1250">
 <div class="err" id="eDnPjCost">ใส่เป็นตัวเลข เช่น 1250</div>
 <div class="hint">ความคืบหน้า = 100% · สถานะ ส่งมอบ รอตรวจรับ · ผู้แจ้งกด ตรวจรับ</div>
+</div>
+<div class="card dnP" id="dnTkDoneCard" data-m="tk.done"><!-- ABN 2.10.6: งานมอบหมาย เสร็จแล้ว -->
+<label class="t" for="dnTkDid">สิ่งที่ทำ <span class="req">*</span></label>
+<textarea id="dnTkDid" maxlength="300" placeholder="เช็ดฝุ่นตู้ MDB 3 ตู้ ติดป้ายชื่อเบรกเกอร์ครบ 42 ตัว"></textarea>
+<div class="err" id="eDnTkDid">บอกสิ่งที่ทำ อย่างน้อย 5 ตัวอักษร</div>
+<label class="t" style="margin-top:10px">ผลงาน <span class="req">*</span></label>
+<div class="chips lg" id="dnTkRes"><span class="chip" data-v="เรียบร้อยตามที่สั่ง">เรียบร้อยตามที่สั่ง</span><span class="chip" data-v="ทำได้บางส่วน">ทำได้บางส่วน (ระบุ)</span></div>
+<input type="text" id="dnTkNote" maxlength="150" placeholder="รายละเอียด (ถ้ามี)" style="margin-top:8px">
+<div class="err" id="eDnTkRes">เลือกผลงาน (ทำได้บางส่วน ต้องระบุ)</div>
+<label class="t" for="dnTkMat" style="margin-top:10px">วัสดุที่ใช้ (ถ้ามี)</label>
+<input type="text" id="dnTkMat" maxlength="150" placeholder="ป้ายชื่อเบรกเกอร์ 42 ชิ้น">
+</div>
+<div class="card dnP" id="dnTkExtCard" data-m="tk.extend">
+<label class="t">กำหนดใหม่ที่ขอ <span class="req">*</span> <span class="mcn" id="dnTkDueNow"></span></label>
+<div class="row2"><div><input type="date" id="dnTkExtDate" aria-label="วันที่"></div><div><input type="time" id="dnTkExtTime" aria-label="เวลา"></div></div>
+<div class="err" id="eDnTkExtDate">ใส่วันที่ใหม่ (ต้องหลังกำหนดเดิม)</div>
+<label class="t" for="dnTkExtWhy" style="margin-top:10px">เหตุผล <span class="req">*</span></label>
+<input type="text" id="dnTkExtWhy" maxlength="150" placeholder="รอป้ายชื่อจากจัดซื้อ">
+<div class="err" id="eDnTkExtWhy">บอกเหตุผล</div>
+<div class="warn hide" id="dnTkExtWarn"></div>
+<div class="hint">การ์ดอนุมัติไปถึงผู้มอบหมาย · ระหว่างรอยังใช้กำหนดเดิม</div>
 </div>
 <div class="card dnP hide" id="dnExtCard" data-m="fix.perm fix.temp ps.done">
 <label class="t" for="dnCost">ค่าใช้จ่ายภายนอก (บาท)</label>
@@ -652,7 +732,7 @@ const LIFF_ID = '2013176204-gWhSfjhB';   // จาก LINE Developers > LIFF
 const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ชื่อกลุ่ม LINE ที่มีบอท (ใช้แสดงคำแนะนำ)
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง/* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.10.5 (27 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.10.6 (27 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15, pjFormReq: true, pjAttachMb: 10, areas: [] }; // ABN 2.10: ข้อมูล FM-PMS-126
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -664,7 +744,9 @@ const TYPES = {
   pm: { title: 'เปิดงาน PM', send: 'ส่งเปิดงาน PM', sym: 'รายการ PM', ph: 'ตรวจลูกปืน อัดจาระบี เช็คสายพาน', pic: 'รูปก่อนทำ (ถ้ามี)', mcReq: true, due: 'วันที่จะทำ / กำหนดเสร็จ (ไม่บังคับ)' },
   route: { title: 'บันทึกผล PM เส้นทาง', send: 'ส่งผลเข้ากลุ่ม', sym: '', ph: '', pic: 'รูปเส้นทาง *', mcReq: false }, // ABN 2.8
   done: { title: 'บันทึกงาน', send: 'ส่งเข้ากลุ่ม', sym: '', ph: '', pic: 'รูปหลังซ่อม', mcReq: true }, // ABN 2.9.2 / 2.10.5: ฟอร์มบันทึกงานร่วม
-  close: { title: 'ตรวจรับ / ปิดงาน', send: 'ส่งผลตรวจรับเข้ากลุ่ม', sym: '', ph: '', pic: 'รูปจุดที่ยังไม่เรียบร้อย', mcReq: false } // ABN 2.10.5
+  close: { title: 'ตรวจรับ / ปิดงาน', send: 'ส่งผลตรวจรับเข้ากลุ่ม', sym: '', ph: '', pic: 'รูปจุดที่ยังไม่เรียบร้อย', mcReq: false }, // ABN 2.10.5
+  tk: { title: 'มอบหมายงาน', send: 'ส่งงานมอบหมายเข้ากลุ่ม', sym: '', ph: '', pic: 'รูป / ไฟล์ประกอบ (ไม่บังคับ)', mcReq: false }, // ABN 2.10.6
+  assign: { title: 'มอบหมายงานซ่อม', send: 'ส่งมอบหมายเข้ากลุ่ม', sym: '', ph: '', pic: '', mcReq: false }
 };
 // ABN 2.8: ใบงาน PM เส้นทาง (?t=route&wo=WO-xxx)
 const RT = { wo: '', info: null, res: {}, byAll: {}, photoMin: 1 };
@@ -746,6 +828,8 @@ function buildText() {
   if (type === 'route') return routeText();
   if (type === 'done') return doneText();
   if (type === 'close') return closeText(); // ABN 2.10.5
+  if (type === 'tk') return tkText(); // ABN 2.10.6
+  if (type === 'assign') return asText();
   const mc = mcCode();
   const sym = oneLine($('sym').value);
   let lines;
@@ -976,6 +1060,8 @@ function refresh() {
   if (type === 'route') { routeRefresh(); return; }
   if (type === 'done') { doneRefresh(); return; }
   if (type === 'close') { closeRefresh(); return; }
+  if (type === 'tk') { tkRefresh(); return; }
+  if (type === 'assign') { asRefresh(); return; }
   document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
   if (type === 'ps') { // ABN 2.10.5: PS เบิกวัสดุ
     show('psReqBox', isPsReq());
@@ -1015,6 +1101,8 @@ function validate() {
   if (type === 'route') return routeValidate();
   if (type === 'done') return doneValidate();
   if (type === 'close') return closeValidate();
+  if (type === 'tk') return tkValidate();
+  if (type === 'assign') return asValidate();
   let ok = true;
   const mc = mcCode();
   let mcErr = '';
@@ -1405,14 +1493,14 @@ function resetSend() { $('send').disabled = false; $('send').textContent = TYPES
 async function send() {
   if (!validate()) { refresh(); return; }
   show('fail', false);
-  if (pics.length && !upCode && !(picUpFailed && (type === 'pj' || type === 'route' || type === 'done' || type === 'close'))) {
+  if (pics.length && !upCode && !(picUpFailed && (type === 'pj' || type === 'route' || type === 'done' || type === 'close' || type === 'tk'))) {
     $('send').disabled = true; $('send').textContent = 'กำลังอัปโหลดรูป…';
     try {
       upCode = await upload();
       refresh();
     } catch (err) {
       resetSend();
-      if (type === 'pj' || type === 'route' || type === 'done' || type === 'close') { // ABN 2.7 / 2.8 / 2.9.2: ส่งข้อความได้ แล้วแนบรูปในกลุ่ม (บอทรอรูปก่อนบันทึก)
+      if (type === 'pj' || type === 'route' || type === 'done' || type === 'close' || type === 'tk') { // ABN 2.7 / 2.8 / 2.9.2: ส่งข้อความได้ แล้วแนบรูปในกลุ่ม (บอทรอรูปก่อนบันทึก)
         picUpFailed = true; refresh();
         $('fail').textContent = 'อัปโหลดรูปไม่สำเร็จ: ' + (err && err.message ? err.message : err) +
           ' | กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วกด แนบรูป ใต้ข้อความบอทในกลุ่ม ส่งรูปภายใน 1 นาที (บอทเก็บผลไว้ให้)';
@@ -1444,8 +1532,8 @@ async function send() {
     const res = await liff.shareTargetPicker([{ type: 'text', text: text }]); // ห้ามใส่ isMultiple:false = จะเหลือแต่รายชื่อเพื่อน ไม่มีกลุ่ม
     if (res) {
       show('f', false); show('bar', false);
-      $('done').innerHTML = '<b>ส่งแล้ว</b><br>' + (type === 'route' ? 'รอบอทตอบผลเส้นทางในกลุ่ม' : type === 'done' ? 'รอบอทตอบผลบันทึกในกลุ่ม (ถ้าบอทแจ้งว่ายังไม่บันทึก กดปุ่มเดิมเปิดฟอร์มใหม่ รูปที่ส่งแล้วไม่ต้องแนบซ้ำ)' : type === 'close' ? 'รอบอทตอบผลตรวจรับในกลุ่ม' : 'รอบอทตอบเลข WO ในกลุ่ม') + (pics.length ? ' พร้อมรูป ' + pics.length + ' รูป' : '');
-      show('done', true); show('rt', false); show('dn', false); show('cl', false);
+      $('done').innerHTML = '<b>ส่งแล้ว</b><br>' + (type === 'route' ? 'รอบอทตอบผลเส้นทางในกลุ่ม' : type === 'done' ? 'รอบอทตอบผลบันทึกในกลุ่ม (ถ้าบอทแจ้งว่ายังไม่บันทึก กดปุ่มเดิมเปิดฟอร์มใหม่ รูปที่ส่งแล้วไม่ต้องแนบซ้ำ)' : type === 'close' ? 'รอบอทตอบผลตรวจรับในกลุ่ม' : type === 'tk' ? 'รอบอทเปิดงานและแท็กผู้รับในกลุ่ม' : type === 'assign' ? 'รอบอทแท็กช่างในกลุ่ม' : 'รอบอทตอบเลข WO ในกลุ่ม') + (pics.length ? ' พร้อมรูป ' + pics.length + ' รูป' : '');
+      show('done', true); show('rt', false); show('dn', false); show('cl', false); show('tkf', false); show('as', false);
       if (isPsReq()) psReqRemember(); // ABN 2.10.5
       if (liff.isInClient()) setTimeout(() => liff.closeWindow(), 3000);
     } else {
@@ -1472,19 +1560,21 @@ const DN_KIND = {
     ['wait', 'รออะไหล่', 'งานยังเปิด'], ['ext', 'ส่งซ่อม / จ้างภายนอก', 'งานยังเปิด']] },
   pj: { title: 'บันทึกงาน PJ', lbl: 'บันทึก', modes: [['prog', 'อัปเดตความคืบหน้า', 'งานยังไม่ปิด'], ['pjwait', 'รอของ / รอหยุดไลน์', 'นับเวลารอแยก'],
     ['deliver', 'ส่งมอบงาน', '100% รอผู้แจ้งตรวจรับ']] },
+  tk: { title: 'บันทึกงานมอบหมาย', lbl: 'บันทึก', modes: [['prog', 'อัปเดตความคืบหน้า', 'งานยังไม่ปิด'], ['done', 'เสร็จแล้ว', 'ส่งให้ผู้มอบหมายตรวจรับ'], // ABN 2.10.6
+    ['wait', 'รอของ / รอคนอื่น', 'นับเวลารอแยก'], ['extend', 'ขอเลื่อนกำหนด', 'ผู้มอบหมายอนุมัติ']] },
   psreq: { title: 'ส่งมอบวัสดุ (PS เบิก)', lbl: 'ผลการจ่ายของ', modes: [['full', 'จ่ายครบ', 'ตามที่ขอทุกรายการ'], ['part', 'จ่ายบางส่วน', 'งานยังเปิด (ค้างจ่าย)'],
     ['wait', 'ไม่มีในสโตร์', 'รอของ / ออก PR']] }
 };
 const DN_SEND = { perm: 'ส่งผลซ่อมเข้ากลุ่ม', temp: 'ส่งผลซ่อม + เปิด CM', wait: 'ส่ง รออะไหล่ เข้ากลุ่ม', ext: 'ส่ง รอภายนอก เข้ากลุ่ม', done: 'ส่งผลงานเข้ากลุ่ม',
   ok: 'ส่งผล PM เข้ากลุ่ม', ng: 'ส่งผล PM + เปิด CM', prog: 'ส่งความคืบหน้าเข้ากลุ่ม', pjwait: 'ส่ง รอของ เข้ากลุ่ม', deliver: 'ส่งมอบงานเข้ากลุ่ม',
-  full: 'ส่งมอบของเข้ากลุ่ม', part: 'ส่งมอบของเข้ากลุ่ม' };
+  full: 'ส่งมอบของเข้ากลุ่ม', part: 'ส่งมอบของเข้ากลุ่ม', extend: 'ส่งคำขอเลื่อนเข้ากลุ่ม' };
 const DN_HINT = { perm: 'บอทบันทึกเสร็จ แล้วรอผู้แจ้งตรวจรับ / ปิดงาน', temp: 'ปิดใบนี้ได้ ใบ CM ใหม่ผูกกับเลขงานนี้',
   wait: 'งานยังเปิดอยู่ สถานะ รออะไหล่ · ได้ของแล้วกดปุ่ม ได้อะไหล่แล้ว', ext: 'งานยังเปิดอยู่ สถานะ รอภายนอก · ได้ของคืน / ช่างภายนอกเสร็จแล้วกด ภายนอกเสร็จแล้ว',
   done: 'บอทบันทึกเสร็จ แล้วรอผู้แจ้งตรวจรับ', ok: 'บอทบันทึกผล PM และเลื่อนรอบถัดไป', ng: 'ใบ PM นี้ปิดได้ตามปกติ · บอทเปิดใบ CM ผูกกับเลข PM นี้',
   prog: 'บอทบันทึก % · สิ่งที่ทำ · รูป งานยังเปิดอยู่ ใช้ได้หลายครั้งจนกว่าจะส่งมอบ', pjwait: 'นาฬิกาแผนยังเดิน · ได้ของแล้วกด ทำต่อ',
   deliver: 'ความคืบหน้า 100% · รอผู้แจ้งตรวจรับ', full: 'บอทบันทึกเสร็จ รอผู้แจ้งรับของ / ปิดงาน',
   part: 'บอทบันทึกจ่ายบางส่วน งานยังเปิดอยู่ (ค้างจ่าย) · ได้ของที่เหลือแล้วกด ส่งมอบของ อีกครั้ง' };
-const DN = { wo: '', info: null, kind: 'fix', mode: '', stop: '', test: '', planStop: '', during: '', extType: '', psRes: '', pmState: '', pjPct: '', pjPlan: '', pjWait: '', tried: false };
+const DN = { wo: '', info: null, kind: 'fix', mode: '', stop: '', test: '', planStop: '', during: '', extType: '', psRes: '', pmState: '', pjPct: '', pjPlan: '', pjWait: '', tkRes: '', tried: false };
 const DN_FINISH = ['perm', 'temp', 'done', 'ok', 'ng', 'deliver', 'full'];
 function dnSet(id, val) { document.querySelectorAll('#' + id + ' .chip, #' + id + ' .tile').forEach(x => x.classList.toggle('on', x.dataset.v === val)); }
 function dnEff() { // ประเภทหลังยืนยันไลน์หยุด: BM <> CM
@@ -1508,7 +1598,7 @@ function dnTxtErr(t) {
 }
 function dnPickers() { // chips / tiles ที่เลือกได้ 1 ค่า
   [['dnStop', 'stop'], ['dnTest', 'test'], ['dnPlanStop', 'planStop'], ['dnDuring', 'during'], ['dnExtType', 'extType'], ['dnPsRes', 'psRes'],
-    ['dnPmState', 'pmState'], ['dnPjPct', 'pjPct'], ['dnPjPlan', 'pjPlan'], ['dnPjWait', 'pjWait']].forEach(([id, key]) => {
+    ['dnPmState', 'pmState'], ['dnPjPct', 'pjPct'], ['dnPjPlan', 'pjPlan'], ['dnPjWait', 'pjWait'], ['dnTkRes', 'tkRes']].forEach(([id, key]) => {
     document.querySelectorAll('#' + id + ' .chip, #' + id + ' .tile').forEach(c => c.addEventListener('click', () => {
       DN[key] = c.dataset.v; dnSet(id, DN[key]);
       if (key === 'pjPct') $('dnPjPctIn').value = '';
@@ -1531,7 +1621,8 @@ function doneStart(q) {
   dnPickers();
   ['dnCause', 'dnAct', 'dnTestNote', 'dnParts', 'dnStart', 'dnStopAt', 'mcInput', 'dnCost', 'dnPlan', 'dnNeedItem', 'dnPlanDue', 'dnRun',
     'dnPsWork', 'dnPsMat', 'dnPsNote', 'dnPmVal', 'dnPmMat', 'dnPmFound', 'dnPjPctIn', 'dnPjDid', 'dnPjHelp', 'dnPjRpDate', 'dnPjRpWhy', 'dnPjLine',
-    'dnFound', 'dnPr', 'dnEta', 'dnExtVendor', 'dnExtItem', 'dnExtDue', 'dnExtDoc', 'dnExtCost', 'dnIssDoc', 'dnIssTo', 'dnPjSum', 'dnPjCost']
+    'dnFound', 'dnPr', 'dnEta', 'dnExtVendor', 'dnExtItem', 'dnExtDue', 'dnExtDoc', 'dnExtCost', 'dnIssDoc', 'dnIssTo', 'dnPjSum', 'dnPjCost',
+    'dnTkDid', 'dnTkNote', 'dnTkMat', 'dnTkExtDate', 'dnTkExtTime', 'dnTkExtWhy']
     .forEach(id => $(id).addEventListener('input', () => {
       if (id === 'mcInput') drawMcList();
       if (id === 'dnPjPctIn' && $('dnPjPctIn').value) { DN.pjPct = ''; dnSet('dnPjPct', ''); }
@@ -1595,7 +1686,14 @@ function doneLoaded(j) {
   $('dnWo').textContent = j.wo + ' · ' + j.type + (j.kind === 'psreq' ? ' เบิกวัสดุ' : '') + (j.pr ? ' ' + j.pr : '');
   $('dnInfo').textContent = [j.mc && j.mc !== '-' ? j.mc + (j.mcName && j.mcName !== '-' ? ' ' + j.mcName : '') : '',
     j.reporter ? 'แจ้งโดย ' + j.reporter + (j.reported ? ' ' + j.reported : '') : '', j.tech ? 'ช่าง ' + j.tech : '', j.stLabel || j.status].filter(Boolean).join(' · ');
-  $('dnSym').textContent = (DN.kind === 'pj' ? 'งาน: ' : DN.kind === 'pm' ? 'รายการ PM: ' : DN.kind === 'psreq' || DN.kind === 'ps' ? 'งาน: ' : 'อาการที่แจ้ง: ') + (j.sym || '-') +
+  if (DN.kind === 'tk') { // ABN 2.10.6
+    $('dnWo').textContent = j.wo + ' · TK' + (j.category ? ' · ' + j.category : '');
+    $('dnInfo').textContent = ['มอบหมายโดย ' + (j.assigner || '-'), 'ผู้รับ ' + (j.tech || '-'), j.helpers ? 'ผู้ช่วย ' + j.helpers : '', j.stLabel || ''].filter(Boolean).join(' · ');
+    $('dnTkDueNow').textContent = '(กำหนดเดิม ' + (j.due || '-') + ')';
+    if (j.dueReq) { $('dnTkExtWarn').textContent = 'มีคำขอเลื่อนรออนุมัติอยู่แล้ว: ' + j.dueReq + ' · ส่งใหม่ = แทนคำขอเดิม'; show('dnTkExtWarn', true); }
+  }
+  $('dnSym').textContent = DN.kind === 'tk' ? 'งาน: ' + (j.sym || '-') + (j.detail ? '\nสิ่งที่ต้องได้: ' + j.detail : '') + '\nกำหนดเสร็จ ' + (j.due || '-') + (j.left ? ' · ' + j.left : '') +
+    (j.pct ? ' · ครั้งก่อน ' + j.pct + '%' : '') : (DN.kind === 'pj' ? 'งาน: ' : DN.kind === 'pm' ? 'รายการ PM: ' : DN.kind === 'psreq' || DN.kind === 'ps' ? 'งาน: ' : 'อาการที่แจ้ง: ') + (j.sym || '-') +
     (j.waitItem && j.status === 'รออะไหล่' ? '\nกำลังรอ: ' + j.waitItem : '');
   // tiles
   const box = $('dnModes'); box.innerHTML = '';
@@ -1646,6 +1744,7 @@ function doneLoaded(j) {
   show('dnPmHint', !!(j.tasks || []).length);
   // PJ
   $('dnPjPrev').textContent = '(ครั้งก่อน ' + (Number(j.pct) || 0) + '%)';
+  if (DN.kind === 'tk') { show('dnPjPlanBox', false); $('eDnPjPct').textContent = 'ใส่ % 1–99 (งานเสร็จแล้ว เลือก เสร็จแล้ว)'; } // ABN 2.10.6
   $('dnPjDue').textContent = j.due ? '(กำหนด ' + j.due + ')' : '(ยังไม่มีกำหนด)';
   if (j.replanDeny) { $('dnPjRpHint').textContent = 'คุณเลื่อนแผนไม่ได้: ' + j.replanDeny; document.querySelector('#dnPjPlan .chip[data-v="เลื่อน"]').classList.add('hide'); }
   if (j.cost) $('dnPjCost').value = String(j.cost);
@@ -1682,8 +1781,8 @@ function dnModeChanged() {
   const m = DN.mode, k = DN.kind, j = DN.info;
   $('dnActLbl').textContent = m === 'temp' ? 'สิ่งที่แก้ไขชั่วคราว' : 'สิ่งที่แก้ไข';
   $('dnFoundLbl').textContent = m === 'ext' ? 'สิ่งที่พบ / เหตุที่ต้องส่ง' : 'สิ่งที่พบ / สาเหตุเบื้องต้น';
-  $('dnItemsLbl').textContent = k === 'pj' ? 'รายการที่รอ' : (k === 'psreq' ? 'รายการที่ไม่มีในสโตร์' : 'อะไหล่ที่รอ');
-  $('dnPrLbl').textContent = k === 'psreq' ? 'PR / เลขที่สั่งซื้อ' : 'ใบเบิก / PR';
+  $('dnItemsLbl').textContent = k === 'pj' || k === 'tk' ? 'รายการที่รอ' : (k === 'psreq' ? 'รายการที่ไม่มีในสโตร์' : 'อะไหล่ที่รอ');
+  $('dnPrLbl').textContent = k === 'psreq' ? 'PR / เลขที่สั่งซื้อ' : (k === 'tk' ? 'รอจากใคร (แผนก / ผู้ขาย)' : 'ใบเบิก / PR');
   if (k === 'psreq' && m === 'wait') { // เติมรายการที่ยังค้างจ่าย
     $('dnItems').innerHTML = '';
     dnLeft().forEach(it => dnItemRow(it.n + ' ' + it.left + (it.u ? ' ' + it.u : '')));
@@ -1697,12 +1796,14 @@ function dnModeChanged() {
   }
   const finish = DN_FINISH.indexOf(m) >= 0;
   const need = finish && j.photoReq ? Math.max(0, (Number(j.photoMin) || 0) - (Number(j.photos) || 0)) : 0;
-  const base = { perm: 'รูปหลังซ่อม', temp: 'รูปหลังซ่อม', done: 'รูปผลงาน', ok: 'รูปหลังทำ PM', ng: 'รูปจุดที่พบผิดปกติ', prog: 'รูปความคืบหน้า',
-    deliver: 'รูปงานที่ส่งมอบ', full: 'รูปของที่ส่งมอบ', part: 'รูปของที่ส่งมอบ', wait: 'รูปหน้างาน', ext: 'รูปหน้างาน', pjwait: 'รูปหน้างาน' }[m] || 'รูป';
+  let base = { perm: 'รูปหลังซ่อม', temp: 'รูปหลังซ่อม', done: 'รูปผลงาน', ok: 'รูปหลังทำ PM', ng: 'รูปจุดที่พบผิดปกติ', prog: 'รูปความคืบหน้า',
+    deliver: 'รูปงานที่ส่งมอบ', full: 'รูปของที่ส่งมอบ', part: 'รูปของที่ส่งมอบ', wait: 'รูปหน้างาน', ext: 'รูปหน้างาน', pjwait: 'รูปหน้างาน', extend: 'รูปประกอบ' }[m] || 'รูป';
+  if (k === 'tk' && m === 'done') base = 'รูปหลังทำ'; // ABN 2.10.6
   $('picLbl').textContent = need > 0 ? base + ' (อย่างน้อย ' + need + ' รูป) *' : base + ' (ถ้ามี)' + (finish && Number(j.photos) > 0 ? ' · ใบงานมีรูปหลักฐานแล้ว ' + j.photos + ' รูป' : '');
   TYPES.done.send = DN_SEND[m] || (k === 'psreq' && m === 'wait' ? 'ส่ง รอของ เข้ากลุ่ม' : 'ส่งเข้ากลุ่ม');
   $('send').textContent = TYPES.done.send;
-  $('dnModeHint').textContent = m ? (k === 'psreq' && m === 'wait' ? 'งานยังเปิดอยู่ สถานะ รอของ · ได้ของแล้วกด ส่งมอบของ' : (DN_HINT[m] || '')) : 'เลือกผลก่อน ระบบแสดงช่องที่ต้องกรอกตามผลที่เลือก';
+  const tkHint = { done: 'บอทบันทึกเสร็จ แล้วแท็กผู้มอบหมายให้ตรวจรับ', wait: 'งานยังเปิดอยู่ สถานะ รอ · ได้แล้วกด ทำต่อ', extend: 'การ์ดอนุมัติไปถึงผู้มอบหมาย · ระหว่างรอยังใช้กำหนดเดิม', prog: 'บอทบันทึก % · สิ่งที่ทำ · รูป งานยังเปิดอยู่' };
+  $('dnModeHint').textContent = m ? (k === 'tk' ? tkHint[m] : (k === 'psreq' && m === 'wait' ? 'งานยังเปิดอยู่ สถานะ รอของ · ได้ของแล้วกด ส่งมอบของ' : (DN_HINT[m] || ''))) : 'เลือกผลก่อน ระบบแสดงช่องที่ต้องกรอกตามผลที่เลือก';
   DN.tried = false;
 }
 function dnShown(el) {
@@ -1724,15 +1825,26 @@ function doneText() {
   const wait = (cmd, key) => {
     L.push(cmd + ' ' + j.wo);
     const f = oneLine($('dnFound').value);
-    if (f && k !== 'pj' && k !== 'psreq') L.push('สิ่งที่พบ: ' + f);
+    if (f && k !== 'pj' && k !== 'psreq' && k !== 'tk') L.push('สิ่งที่พบ: ' + f);
     const it = dnItems();
     if (it.length) L.push(key + ': ' + it.join(' · '));
     const pr = oneLine($('dnPr').value);
-    if (pr) L.push((k === 'psreq' ? 'PR: ' : 'ใบเบิก/PR: ') + pr);
+    if (pr) L.push((k === 'psreq' ? 'PR: ' : k === 'tk' ? 'รอจาก: ' : 'ใบเบิก/PR: ') + pr);
     if ($('dnEta').value) L.push('คาดว่าได้: ' + dnDate('dnEta'));
   };
   const during = () => { if (dnStopLine() && DN.during) L.push('ระหว่างรอ: ' + (DN.during === 'เดินได้' ? 'เครื่องเดินได้' + (m === 'ext' ? ' (ใช้ตัวสำรอง)' : ' (แก้ชั่วคราว)') : 'เครื่องหยุดรอ')); };
-  if (m === 'wait' && k !== 'psreq') { wait('#รออะไหล่', 'อะไหล่'); during(); }
+  if (m === 'wait' && k === 'tk') wait('#รออะไหล่', 'รายการ'); // ABN 2.10.6
+  else if (m === 'extend') {
+    L.push('#ขอเลื่อน ' + j.wo);
+    if ($('dnTkExtDate').value) L.push('กำหนดใหม่: ' + dnDate('dnTkExtDate') + ($('dnTkExtTime').value ? ' ' + $('dnTkExtTime').value : ''));
+    const why = oneLine($('dnTkExtWhy').value); if (why) L.push('เหตุผล: ' + why);
+  } else if (m === 'done' && k === 'tk') {
+    L.push('#เสร็จ ' + j.wo);
+    const d = oneLine($('dnTkDid').value); if (d) L.push('สิ่งที่ทำ: ' + d);
+    if (DN.tkRes) L.push('ผลงาน: ' + DN.tkRes + (oneLine($('dnTkNote').value) ? ' ' + oneLine($('dnTkNote').value) : ''));
+    const mat = oneLine($('dnTkMat').value); if (mat) L.push('วัสดุ: ' + mat);
+  }
+  else if (m === 'wait' && k !== 'psreq') { wait('#รออะไหล่', 'อะไหล่'); during(); }
   else if (m === 'wait') wait('#รอของ', 'ไม่มีในสโตร์');
   else if (m === 'pjwait') {
     if (DN.pjWait === 'ไลน์') L.push(('#รอหยุดไลน์ ' + j.wo + ' ' + oneLine($('dnPjLine').value)).trim());
@@ -1858,9 +1970,18 @@ function doneValidate() {
     if (j.ext && !money('dnCost')) bad('eDnCost', '', 'ค่าใช้จ่าย');
     if (m === 'temp' && dnShort($('dnPlan').value)) bad('eDnPlan', '', 'แผนแก้ถาวร');
   }
-  if (m === 'wait' || m === 'ext') {
+  if ((m === 'wait' || m === 'ext') && k !== 'tk') {
     if (k !== 'psreq' && dnShort($('dnFound').value)) bad('eDnFound', '', 'สิ่งที่พบ');
     if (j.stop && !DN.during && k !== 'psreq') bad('eDnDuring', '', 'ระหว่างรอ');
+  }
+  if (k === 'tk' && m === 'done') { // ABN 2.10.6
+    if (dnShort($('dnTkDid').value)) bad('eDnTkDid', '', 'สิ่งที่ทำ');
+    if (!DN.tkRes || (DN.tkRes === 'ทำได้บางส่วน' && !oneLine($('dnTkNote').value))) bad('eDnTkRes', '', 'ผลงาน');
+  }
+  if (m === 'extend') {
+    const nd = $('dnTkExtDate').value;
+    if (!nd || (j.dueIso && (nd + ' ' + ($('dnTkExtTime').value || '23:59')) <= (j.dueIso + ' ' + (j.dueTime || '23:59')))) bad('eDnTkExtDate', '', 'กำหนดใหม่');
+    if (oneLine($('dnTkExtWhy').value).replace(/\s+/g, '').length < 3) bad('eDnTkExtWhy', '', 'เหตุผล');
   }
   if ((m === 'wait' || (m === 'pjwait' && DN.pjWait === 'ของ')) && !dnItems().length) bad('eDnItems', '', 'รายการที่รอ');
   if (m === 'pjwait' && !DN.pjWait) bad('eDnPjWait', '', 'รออะไร');
@@ -1869,7 +1990,7 @@ function doneValidate() {
     if (!oneLine($('dnExtItem').value)) bad('eDnExtItem', '', 'รายการที่ส่ง');
     if (!money('dnExtCost')) bad('eDnExtCost', '', 'ค่าใช้จ่าย');
   }
-  if (m === 'done') {
+  if (m === 'done' && k !== 'tk') {
     if (dnShort($('dnPsWork').value)) bad('eDnPsWork', '', 'งานที่ทำ');
     if (!DN.psRes) bad('eDnPsRes', '', 'ผลงาน');
     if (j.ext && !money('dnCost')) bad('eDnCost', '', 'ค่าใช้จ่าย');
@@ -1955,6 +2076,7 @@ function closeLoaded(j) {
   const pj = j.kind === 'pj', ps = j.kind === 'psreq';
   if (pj) { $('ttl').textContent = 'ตรวจรับงาน PJ'; document.title = 'ตรวจรับงาน PJ'; }
   if (ps) { $('ttl').textContent = 'รับของ / ปิดงาน'; document.title = 'รับของ / ปิดงาน'; }
+  if (j.kind === 'tk') { $('ttl').textContent = 'ตรวจรับงานมอบหมาย'; document.title = 'ตรวจรับงานมอบหมาย'; } // ABN 2.10.6
   $('clWo').textContent = j.wo + ' · ' + j.type + (ps ? ' เบิกวัสดุ' : '') + (j.pr ? ' ' + j.pr : '') + ' · ' + (j.stLabel || '');
   $('clInfo').textContent = [j.mc && j.mc !== '-' ? j.mc + (j.mcName && j.mcName !== '-' ? ' ' + j.mcName : '') : '', j.tech ? (ps ? 'ส่งมอบโดย ' : 'ช่าง ') + j.tech : '',
     j.done ? (pj ? 'ส่งมอบ ' : 'เสร็จ ') + j.done : ''].filter(Boolean).join(' · ');
@@ -1965,6 +2087,7 @@ function closeLoaded(j) {
     if (j.issueDoc) kv.push(['ใบเบิก SAP', j.issueDoc]);
     if (j.costTo) kv.push(['ค่าใช้จ่ายลงที่', j.costTo]);
   } else {
+    if (j.kind === 'tk' && j.detail) kv.push(['สิ่งที่ต้องได้', j.detail]); // ABN 2.10.6
     if (j.cause) kv.push(['สาเหตุ', j.cause + (j.causeName ? ' (' + j.causeName + ')' : '')]);
     if (j.action) kv.push([pj ? 'สรุปงาน' : 'สิ่งที่ทำ', j.action]);
     if (j.test) kv.push(['ผลทดสอบ', j.test]);
@@ -2071,6 +2194,177 @@ function closeValidate() {
   }
   if (errs.length) bad('eCl', 'ยังไม่ครบ: ' + errs.join(', '), '');
   return !errs.length;
+}
+
+/* ===== ABN 2.10.6: มอบหมายงาน TK (?t=tk) + มอบหมายงานซ่อม (?t=assign&wo=) ===== */
+const TK = { info: null, cat: '', team: '', owner: '', helpers: [], urg: 'ปกติ', proof: 'ต้องมีรูป', tried: false };
+const AS = { info: null, team: '', who: '', tried: false };
+function tkFail(msg) { show('loading', false); $('fail').textContent = msg; show('fail', true); }
+function plTeams(boxId, people, cur, onPick) {
+  const box = $(boxId); box.innerHTML = '';
+  const teams = ['ทั้งหมด'].concat(people.map(p => p.t).filter((t, i, a) => a.indexOf(t) === i));
+  teams.forEach(t => {
+    const c = document.createElement('span'); c.className = 'chip' + ((cur || 'ทั้งหมด') === t ? ' on' : ''); c.textContent = t;
+    c.addEventListener('click', () => { onPick(t === 'ทั้งหมด' ? '' : t); plTeams(boxId, people, t, onPick); });
+    box.appendChild(c);
+  });
+}
+function plFilter(people, team, q) {
+  const k = String(q || '').trim().toLowerCase();
+  return people.filter(p => (!team || p.t === team) && (!k || p.n.toLowerCase().indexOf(k) >= 0));
+}
+function plSub(p) { return [p.r, p.t, p.s ? 'กะ ' + p.s : '', 'ค้าง TK ' + (p.tk || 0) + (p.late ? ' (เลยกำหนด ' + p.late + ')' : '')].filter(Boolean).join(' · '); }
+
+function tkStart(q) {
+  type = 'tk';
+  $('ttl').textContent = TYPES.tk.title; document.title = TYPES.tk.title;
+  $('sub').textContent = 'หัวหน้า / วิศวกร / ED-EM · ส่งเข้ากลุ่มในชื่อของคุณ บอทแท็กผู้รับให้';
+  $('tkPicSlot').appendChild($('picCard'));
+  $('picLbl').textContent = TYPES.tk.pic;
+  $('send').textContent = TYPES.tk.send;
+  $('tkGrpTo').textContent = 'กดส่งแล้วเลือกกลุ่ม "' + GROUP_NAME + '" · บอทเปิดใบงาน TK แล้วแท็กชื่อผู้รับในกลุ่ม (ไม่ใช้โควตา Push)';
+  ['picIn', 'camIn'].forEach(id => $(id).addEventListener('change', e => { addPics(e.target.files); e.target.value = ''; }));
+  $('send').addEventListener('click', send);
+  ['tkTitle', 'tkDetail', 'tkPlace', 'tkDue', 'tkTime'].forEach(id => $(id).addEventListener('input', refresh));
+  $('tkFind').addEventListener('input', tkDraw);
+  [['tkUrg', 'urg'], ['tkProof', 'proof']].forEach(([id, key]) => document.querySelectorAll('#' + id + ' .chip').forEach(c => c.addEventListener('click', () => {
+    TK[key] = c.dataset.v; document.querySelectorAll('#' + id + ' .chip').forEach(x => x.classList.toggle('on', x === c)); refresh();
+  })));
+  $('tkDue').value = new Date(Date.now() + 7 * 3600e3 + 864e5).toISOString().slice(0, 10);
+  loadTk();
+}
+async function loadTk() {
+  if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { tkFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
+  try {
+    const j = await phPost({ action: 'tk' });
+    tokErr(j);
+    if (!j.ok) throw new Error(j.error || 'โหลดไม่ได้');
+    TK.info = j;
+    const cb = $('tkCat'); cb.innerHTML = '';
+    (j.cats || []).forEach(c => {
+      const el = document.createElement('span'); el.className = 'chip'; el.textContent = c; el.dataset.v = c;
+      el.addEventListener('click', () => { TK.cat = c; cb.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === el)); refresh(); });
+      cb.appendChild(el);
+    });
+    plTeams('tkTeam', j.people || [], '', t => { TK.team = t; tkDraw(); });
+    tkDraw();
+    show('loading', false); show('tkf', true); show('bar', true);
+    refresh();
+  } catch (e) { tkFail('เปิดฟอร์มมอบหมายงานไม่ได้: ' + (e && e.message ? e.message : e)); }
+}
+function tkDraw() {
+  const box = $('tkPeople'); box.innerHTML = '';
+  const list = plFilter(TK.info.people || [], TK.team, $('tkFind').value);
+  if (!list.length) { const d = document.createElement('div'); d.className = 'prow'; d.textContent = 'ไม่พบรายชื่อ (ดูชีต Users คอลัมน์ Department / Team)'; box.appendChild(d); return; }
+  list.forEach(p => {
+    const r = document.createElement('label'); r.className = 'prow' + (TK.owner === p.n ? ' on' : '');
+    r.innerHTML = '<input type="radio" name="tkOwn"><span class="who"><b></b><span></span></span><span class="hlp"><input type="checkbox">ผู้ช่วย</span>';
+    r.querySelector('b').textContent = p.n; r.querySelector('.who span').textContent = plSub(p);
+    const rd = r.querySelector('input[type=radio]'), cb = r.querySelector('input[type=checkbox]');
+    rd.checked = TK.owner === p.n; cb.checked = TK.helpers.indexOf(p.n) >= 0; cb.disabled = TK.owner === p.n;
+    rd.addEventListener('change', () => { TK.owner = p.n; TK.helpers = TK.helpers.filter(x => x !== p.n); tkDraw(); refresh(); });
+    cb.addEventListener('click', e => e.stopPropagation());
+    cb.addEventListener('change', () => { TK.helpers = cb.checked ? TK.helpers.concat([p.n]) : TK.helpers.filter(x => x !== p.n); refresh(); });
+    box.appendChild(r);
+  });
+}
+function tkDueVal() {
+  const d = $('tkDue').value; if (!d) return '';
+  const p = d.split('-'); return p[2] + '/' + p[1] + '/' + p[0] + ($('tkTime').value ? ' ' + $('tkTime').value : '');
+}
+function tkText() {
+  if (!TK.info) return '';
+  const L = ['#มอบหมาย'];
+  const t = oneLine($('tkTitle').value); if (t) L.push('งาน: ' + t);
+  if (TK.cat) L.push('หมวด: ' + TK.cat);
+  const d = oneLine($('tkDetail').value); if (d) L.push('รายละเอียด: ' + d);
+  const pl = oneLine($('tkPlace').value); if (pl) L.push('พื้นที่: ' + pl);
+  if (TK.owner) L.push('ผู้รับผิดชอบ: ' + TK.owner);
+  if (TK.helpers.length) L.push('ผู้ช่วย: ' + TK.helpers.join(', '));
+  if (tkDueVal()) L.push('กำหนดเสร็จ: ' + tkDueVal());
+  L.push('ความเร่งด่วน: ' + TK.urg, 'หลักฐาน: ' + TK.proof);
+  dnPic(L);
+  return L.join('\n');
+}
+function tkRefresh() {
+  if (!TK.info) return;
+  document.querySelectorAll('#tkf .err').forEach(x => { x.style.display = 'none'; });
+  $('ePic').style.display = 'none';
+  if (TK.tried) tkValidate();
+  $('tkPv').textContent = tkText();
+}
+function tkValidate() {
+  TK.tried = true;
+  const errs = [];
+  const bad = (id, label) => { $(id).style.display = 'block'; errs.push(label); };
+  if (dnShort($('tkTitle').value)) bad('eTkTitle', 'งาน');
+  if (!TK.cat) bad('eTkCat', 'หมวด');
+  if (!TK.owner) bad('eTkOwner', 'ผู้รับผิดชอบ');
+  const now = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+  if (!$('tkDue').value || ($('tkDue').value + ' ' + ($('tkTime').value || '23:59')) < now) bad('eTkDue', 'กำหนดเสร็จ');
+  if (errs.length) { $('eTk').textContent = 'ยังไม่ครบ: ' + errs.join(', '); $('eTk').style.display = 'block'; }
+  return !errs.length;
+}
+
+function asStart(q) {
+  type = 'assign';
+  AS.wo = String(q.get('wo') || '').toUpperCase();
+  $('ttl').textContent = TYPES.assign.title; document.title = TYPES.assign.title;
+  $('sub').textContent = (AS.wo || '') + ' · Supervisor ขึ้นไป เลือกช่างแล้วส่งเข้ากลุ่ม';
+  $('send').textContent = TYPES.assign.send;
+  $('asGrpTo').textContent = 'กดส่งแล้วเลือกกลุ่ม "' + GROUP_NAME + '" · บอทแท็กช่างในกลุ่ม';
+  $('send').addEventListener('click', send);
+  $('asFind').addEventListener('input', asDraw);
+  $('asNote').addEventListener('input', refresh);
+  if (!/^WO-\d{6}-\d{3}$/.test(AS.wo)) { tkFail('ลิงก์ไม่มีเลขใบงาน เปิดจากปุ่ม มอบหมาย ใต้ข้อความบอท'); return; }
+  loadAs();
+}
+async function loadAs() {
+  if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { tkFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
+  try {
+    const j = await phPost({ action: 'tk', wo: AS.wo });
+    tokErr(j);
+    if (!j.ok) throw new Error(j.error || 'โหลดไม่ได้');
+    AS.info = j;
+    $('asWo').textContent = j.wo + ' · ' + j.type + (j.pr ? ' ' + j.pr : '');
+    $('asInfo').textContent = [j.mc && j.mc !== '-' ? j.mc + (j.mcName && j.mcName !== '-' ? ' ' + j.mcName : '') : '', j.reporter ? 'แจ้งโดย ' + j.reporter + (j.reported ? ' ' + j.reported : '') : ''].filter(Boolean).join(' · ');
+    $('asSym').textContent = (j.type === 'TK' ? 'งาน: ' : 'อาการ: ') + (j.sym || '-');
+    const tg = $('asTags'); tg.innerHTML = '';
+    const tag = document.createElement('span'); tag.className = 'bdg ' + (j.tech ? 'busy' : 'late');
+    tag.textContent = j.stLabel + (j.tech ? ' · ' + j.tech : ' · ยังไม่มีคนรับ' + (j.age ? ' ' + j.age : '')); tg.appendChild(tag);
+    plTeams('asTeam', j.people || [], '', t => { AS.team = t; asDraw(); });
+    asDraw();
+    show('loading', false); show('as', true); show('bar', true);
+    refresh();
+  } catch (e) { tkFail('เปิดฟอร์มมอบหมายไม่ได้: ' + (e && e.message ? e.message : e)); }
+}
+function asDraw() {
+  const box = $('asPeople'); box.innerHTML = '';
+  const list = plFilter(AS.info.people || [], AS.team, $('asFind').value);
+  list.forEach(p => {
+    const r = document.createElement('label'); r.className = 'prow' + (AS.who === p.n ? ' on' : '');
+    r.innerHTML = '<input type="radio" name="asWho"><span class="who"><b></b><span></span></span><span class="bdg"></span>';
+    r.querySelector('b').textContent = p.n + (p.n === AS.info.tech ? ' (คนปัจจุบัน)' : '');
+    r.querySelector('.who span').textContent = [p.r, p.t, p.s ? 'กะ ' + p.s : '', p.busy || ''].filter(Boolean).join(' · ');
+    const b = r.querySelector('.bdg'); b.className = 'bdg ' + (p.busy ? 'busy' : 'free'); b.textContent = p.busy ? 'กำลังซ่อม' : 'ว่าง';
+    const rd = r.querySelector('input'); rd.checked = AS.who === p.n;
+    rd.addEventListener('change', () => { AS.who = p.n; asDraw(); refresh(); });
+    box.appendChild(r);
+  });
+}
+function asText() {
+  if (!AS.info) return '';
+  const L = ['#มอบหมาย ' + AS.info.wo];
+  if (AS.who) L.push('ให้: ' + AS.who);
+  const n = oneLine($('asNote').value); if (n) L.push('หมายเหตุ: ' + n);
+  return L.join('\n');
+}
+function asRefresh() { if (!AS.info) return; $('eAsWho').style.display = 'none'; if (AS.tried) asValidate(); $('asPv').textContent = asText(); }
+function asValidate() {
+  AS.tried = true;
+  const ok = !!AS.who && AS.who !== AS.info.tech;
+  if (!ok) { $('eAsWho').textContent = AS.who ? 'เลือกคนอื่น (' + AS.who + ' เป็นผู้รับอยู่แล้ว)' : 'เลือกช่าง'; $('eAsWho').style.display = 'block'; }
+  return ok;
 }
 
 /* ===== ABN 2.10: รายละเอียด PJ + อนุมัติ (?t=pjview&wo=WO-xxx) ===== */
@@ -2339,6 +2633,8 @@ function start() {
   if (String(q.get('t') || '').toLowerCase() === 'photo') { photoStart(q); return; } // ABN 2.9.1
   if (String(q.get('t') || '').toLowerCase() === 'done') { doneStart(q); return; } // ABN 2.9.2
   if (String(q.get('t') || '').toLowerCase() === 'close') { closeStart(q); return; } // ABN 2.10.5
+  if (String(q.get('t') || '').toLowerCase() === 'tk') { tkStart(q); return; } // ABN 2.10.6
+  if (String(q.get('t') || '').toLowerCase() === 'assign') { asStart(q); return; }
   machine = oneLine(q.get('m') || '').toUpperCase();
   machineName = oneLine(q.get('n') || '');
   fixedMc = !!machine;
