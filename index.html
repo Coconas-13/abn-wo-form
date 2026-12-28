@@ -40,6 +40,52 @@ pre{margin:0;white-space:pre-wrap;font:inherit;font-size:14px;background:var(--b
 .ok{background:var(--tealt);color:#134E4A}
 .bad{background:#FDECEC;color:var(--red)}
 .hide{display:none!important}
+/* ABN 2.10.9: หน้าติดตามงาน */
+.bdApp{padding:0 0 30px!important;gap:0!important}
+.bdTop{background:var(--navy);color:#fff;padding:12px 16px 10px;position:sticky;top:0;z-index:5}
+.bdTop h1{margin:0;font-size:19px}.bdTop p{margin:1px 0 0;font-size:13px;color:#C9D6E3}
+.bdRow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bdLive{font-size:12px;background:#1F7A4A;border-radius:999px;padding:2px 10px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#fff}
+.bdLive i{width:8px;height:8px;border-radius:50%;background:#7CF0A9}.bdLive.off{background:#92400E}
+.bdTabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+.bdTabs button{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;border:0;background:transparent;color:#C9D6E3;white-space:nowrap}
+.bdTabs button.on{background:#fff;color:var(--navy)}
+.bdBody{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.bdL{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bdK{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;font:inherit;text-align:left;color:var(--ink)}
+.bdK span{font-size:12px;color:var(--mut)}.bdK b{font-size:26px;line-height:1.15}.bdK.late{border-color:#F3B4AE;background:#FFF7F6}
+.bdKs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bdKs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bdAlert{background:var(--red);color:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.bdAlert button{font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;text-align:left}
+.bdJob{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;font:inherit;color:var(--ink);text-align:left;width:100%}
+.bdJob.red{border-color:#F3B4AE;background:#FFF7F6}
+.bdS{font-size:14px}.bdM{font-size:13px;color:var(--mut)}
+.bdg{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;color:#fff}
+.bdBar{height:8px;background:#EEF1F4;border-radius:4px;flex:1;overflow:hidden;margin:3px 0}.bdBar i{display:block;height:8px;border-radius:4px}
+.bdTy{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:6px}.bdTy b{width:30px}.bdTy span{width:56px;text-align:right}
+.bdT3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}.bdT3 b{font-size:20px;display:block}
+.bdEv{display:flex;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid #EEF1F4}.bdEv span:first-child{color:var(--mut);width:42px;flex:none}
+.bdTags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.tg{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:#E8EEF5;color:var(--navy)}.tg.r{background:#FDECEC;color:var(--red)}
+.tr{color:var(--red)}.bdCol{display:flex;flex-direction:column;gap:6px}
+.bdSel{font:inherit;font-size:14px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+.bdGrp{font-size:14px;font-weight:700;color:var(--mut);margin-top:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.ct{font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;background:#EEF1F4}.ct.r{background:#FDECEC;color:var(--red)}
+.bdBtn{display:block;text-align:center;font-weight:700;font-size:15px;border-radius:10px;padding:11px;background:var(--navy);color:#fff;text-decoration:none}
+.bdBtn.line{background:#fff;color:var(--navy);border:1px solid var(--navy)}.bdBtns{display:flex;flex-direction:column;gap:8px}
+.bdBack{font:inherit;font-weight:600;border:0;background:none;color:var(--navy);padding:4px 0;text-align:left}
+.bdTvBody{background:#0F1A24}
+.tv{color:#F3F6F8;padding:20px 24px;display:flex;flex-direction:column;gap:14px;min-height:100vh;box-sizing:border-box}
+.tv h1{margin:0;font-size:30px}.tvClock{font-size:18px;display:flex;align-items:center;gap:12px}.tvClock b{font-size:26px}
+.tvKs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tvK{background:#1B2733;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center}.tvK span{font-size:16px;color:#A9B8C6}.tvK b{font-size:42px;line-height:1.1}
+.tvCs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:1}
+.tvC{background:#1B2733;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tvH{font-size:20px}.tvJ{background:#243444;border-radius:10px;padding:8px 10px;font-size:17px}.tvJ.red{background:#7F1D1D}.tvS{font-size:15px;color:#A9B8C6}
+@media (max-width:700px){.tvKs{grid-template-columns:repeat(3,minmax(0,1fr))}.tvCs{grid-template-columns:1fr}}
+.bdL>b,.bdAlert button b{white-space:nowrap;flex:none}.bdTabs button{padding:7px 10px}
+
 .phGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .phTh{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#E5E9EE;border:0;padding:0;cursor:pointer;font:inherit;color:#4A5866;font-size:12px}
 .phTh img{width:100%;height:100%;object-fit:cover;display:block}
@@ -714,6 +760,7 @@ setTimeout(function () {
 </div>
 <div style="display:flex;justify-content:space-between;padding:10px 12px 18px"><button type="button" id="phPrev" aria-label="รูปก่อนหน้า">‹ ก่อนหน้า</button><button type="button" id="phNext" aria-label="รูปถัดไป">ถัดไป ›</button></div>
 </div>
+<section id="bd" class="hide"></section><!-- ABN 2.10.9: หน้าติดตามงาน (?t=board) -->
 <div id="done" class="msg ok hide"></div>
 <div id="fail" class="msg bad hide"></div>
 <div id="fallback" class="card hide">
@@ -732,7 +779,7 @@ const LIFF_ID = '2013176204-gWhSfjhB';   // จาก LINE Developers > LIFF
 const GROUP_NAME = 'ABN แจ้งงานวิศวกรรม';  // ชื่อกลุ่ม LINE ที่มีบอท (ใช้แสดงคำแนะนำ)
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwAWzhgbWHe0Xp0u2CAesdc9TZl9WdNQ9RyMESimO5Pm6JJGlUf596cAr3A-q6a4ic5nQ/exec'; // URL ของ Apps Script (ลงท้าย /exec) ใช้อัปโหลดรูปและโหลดรายชื่อเครื่อง/* ================================== */
 const MAX_PICS = 3, MAX_SIDE = 1280, JPEG_Q = 0.75, MIN_TXT = 5;
-const FORM_VERSION = 'ฟอร์ม ABN 2.10.6 (27 ธ.ค. 69)';
+const FORM_VERSION = 'ฟอร์ม ABN 2.10.9 (28 ธ.ค. 69)';
 // ABN 2.7: ค่าตั้งต้นของ PJ (ระบบส่งค่าจาก Config มาพร้อมรายชื่อเครื่อง ถ้าโหลดไม่ได้ใช้ค่านี้ บอทตรวจซ้ำอีกชั้น)
 const FORM_CFG = { pjPhotoReq: true, pjNeedReq: true, pjNeedMin: 15, pjFormReq: true, pjAttachMb: 10, areas: [] }; // ABN 2.10: ข้อมูล FM-PMS-126
 let picUpFailed = false; // อัปโหลดรูป PJ ไม่สำเร็จ: กดส่งอีกครั้ง = ส่งโดยไม่มีรูป แล้วแนบรูปในกลุ่ม (สถานะ รอรูปหน้างาน)
@@ -2626,6 +2673,219 @@ async function pvOpenFile(id, name, btn) {
   btn.disabled = false;
 }
 
+/* ===================== ABN 2.10.9: หน้าติดตามงาน (?t=board · จอใหญ่ ?t=board&tv=รหัส) ===================== */
+const BD = { d: null, tab: '', f: { type: '', team: '', who: '', late: false }, sel: '', timer: null, tv: '', busy: false, err: 0 };
+const BD_COLOR = { BM: '#C2410C', CM: '#B45309', PS: '#0F766E', PM: '#1E3A5F', PJ: '#7C3AED', TK: '#04773A' };
+const BD_COLS = [['open', 'รอรับงาน', '#92400E'], ['doing', 'กำลังทำ', '#163A5F'], ['wait', 'รอ (อะไหล่ / ภายนอก / หยุดไลน์)', '#4A5866'], ['done', 'เสร็จ รอตรวจรับ', '#0F766E'], ['approval', 'รออนุมัติ (PJ)', '#7C3AED']];
+function bdE(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function bdDur(m) { if (m === null || m === undefined) return ''; m = Math.round(m); if (m < 60) return m + ' นาที'; const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return d ? d + ' วัน' + (h ? ' ' + h + ' ชม.' : '') : h + ' ชม.' + (m % 60 ? ' ' + (m % 60) + ' น.' : ''); }
+function bdBadge(t, pr) { return '<span class="bdg" style="background:' + (BD_COLOR[t] || '#4A5866') + '">' + bdE(t) + '</span>' + (pr && t !== 'TK' && t !== 'PJ' ? ' <span class="bdg" style="background:' + (pr === 'P1' ? '#B42318' : pr === 'P2' ? '#C2410C' : '#64748B') + '">' + bdE(pr) + '</span>' : ''); }
+function bdStart(q) {
+  type = 'board';
+  BD.tv = String(q.get('tv') || '');
+  document.title = BD.tv ? 'จอติดตามงานวิศวกรรม' : 'ติดตามงานวิศวกรรม';
+  document.querySelector('header').classList.add('hide');
+  $('app').classList.add('bdApp');
+  if (BD.tv) document.body.classList.add('bdTvBody');
+  show('ver', false);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) bdLoad(); });
+  $('bd').addEventListener('click', bdClick);
+  $('bd').addEventListener('change', bdChange);
+  bdLoad();
+}
+async function bdLoad() {
+  if (BD.busy) return;
+  if (!/^https:\/\/script\.google\.com\//.test(WEBAPP_URL)) { photoFail('ยังไม่ได้ตั้งค่า WEBAPP_URL ในไฟล์ฟอร์ม'); return; }
+  BD.busy = true;
+  try {
+    let j;
+    if (BD.tv) {
+      const res = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'board', tv: BD.tv }) });
+      j = await res.json();
+    } else { j = await phPost({ action: 'board' }); tokErr(j); }
+    if (!j.ok) throw new Error(j.error || 'โหลดข้อมูลไม่ได้');
+    BD.d = j; BD.err = 0;
+    if (!BD.tab) BD.tab = j.tv ? 'tv' : (j.me.tab || 'main');
+    show('loading', false); show('fail', false);
+    bdRender();
+  } catch (e) {
+    BD.err++;
+    if (!BD.d) photoFail('เปิดหน้าติดตามงานไม่ได้: ' + (e && e.message ? e.message : e));
+    else { const s = $('bdLive'); if (s) { s.textContent = 'ขาดการเชื่อมต่อ · ลองใหม่'; s.classList.add('off'); } }
+  }
+  BD.busy = false;
+  clearTimeout(BD.timer);
+  const sec = (BD.d && BD.d.refresh) || 30;
+  BD.timer = setTimeout(bdLoad, (BD.err ? Math.min(120, sec * (BD.err + 1)) : sec) * 1000);
+}
+// ปุ่มทั้งหมดในหน้า: data-a = การกระทำ, data-v = ค่า (ไม่ใช้ onclick ในข้อความ HTML)
+function bdClick(e) {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v || '';
+  if (a === 'tab') bdTab(v);
+  else if (a === 'open') bdOpen(v);
+  else if (a === 'back') { BD.sel = ''; bdRender(); }
+  else if (a === 'kpi') { BD.f.late = v === 'late'; bdTab('board'); }
+  else if (a === 'type') { BD.f.type = v; bdRender(); }
+  else if (a === 'late') { BD.f.late = !BD.f.late; bdRender(); }
+  else if (a === 'tkf') { BD.f.tk = v; bdRender(); }
+  else if (a === 'who') { BD.f = { type: '', team: '', who: v, late: false }; bdTab('board'); }
+}
+function bdChange(e) { const f = e.target.dataset && e.target.dataset.f; if (f) { BD.f[f] = e.target.value; bdRender(); } }
+function bdTab(t) { BD.tab = t; BD.sel = ''; bdRender(); window.scrollTo(0, 0); }
+function bdOpen(no) { BD.sel = no; bdRender(); window.scrollTo(0, 0); }
+function bdItems() {
+  const f = BD.f;
+  return BD.d.items.filter(x => (!f.type || x.type === f.type) && (!f.team || x.team === f.team) && (!f.who || x.tech === f.who) && (!f.late || x.late));
+}
+function bdRender() {
+  const d = BD.d;
+  if (BD.tab === 'tv') { $('bd').innerHTML = bdTv(d); show('bd', true); return; }
+  const lead = d.me.scope === 'all' || d.me.scope === 'lead';
+  const tabs = lead ? [['main', 'ภาพรวม'], ['board', 'กระดาน'], ['tk', 'มอบหมาย'], ['people', 'รายคน'], ['mine', 'ของฉัน']]
+    : [['mine', 'ของฉัน'], ['board', d.me.scope === 'req' ? 'งานที่แจ้ง' : 'งานทีม'], ['tk', 'มอบหมาย']];
+  const it = BD.sel ? d.items.find(x => x.no === BD.sel) : null;
+  let h = '<div class="bdTop"><div class="bdRow"><div><h1>' + (it ? bdE(it.no) : 'ติดตามงานวิศวกรรม') + '</h1><p>' + bdE(it ? it.st : d.me.name + ' · ' + d.me.label) + '</p></div>' +
+    '<span class="bdLive" id="bdLive"><i></i>สด · ' + bdE(d.now) + '</span></div>';
+  if (!it) h += '<nav class="bdTabs">' + tabs.map(t => '<button type="button" class="' + (BD.tab === t[0] ? 'on' : '') + '" data-a="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav>';
+  h += '</div><div class="bdBody">';
+  if (it) h += bdDetail(it);
+  else if (BD.tab === 'main') h += bdMain(d);
+  else if (BD.tab === 'board') h += bdBoard(d);
+  else if (BD.tab === 'tk') h += bdTk(d);
+  else if (BD.tab === 'people') h += bdPeople(d);
+  else h += bdMine(d);
+  h += '<div class="hint" style="text-align:center">รีเฟรชเองทุก ' + d.refresh + ' วินาที · ' + bdE(FORM_VERSION) + '</div></div>';
+  $('bd').innerHTML = h; show('bd', true);
+}
+function bdCard(x) {
+  const red = x.down || (x.pr === 'P1' && x.k === 'open') || x.late;
+  const right = x.k === 'open' || x.k === 'doing' || x.k === 'done' ? bdDur(x.stMin) : x.k === 'wait' ? 'รอ ' + bdDur(x.stMin) : '';
+  const sub = [x.tech ? x.tech + (x.helpers ? ' (+' + x.helpers + ')' : '') : (x.k === 'open' ? 'ยังไม่มีคนรับ' : ''), x.area, x.due ? 'กำหนด ' + x.due : ''].filter(Boolean).join(' · ');
+  return '<button type="button" class="bdJob' + (red ? ' red' : '') + '" data-a="open" data-v="' + bdE(x.no) + '">' +
+    '<div class="bdL"><span>' + bdBadge(x.type, x.pr) + ' <b>' + bdE(x.mc || x.no) + '</b></span><b class="' + (red ? 'tr' : '') + '">' + bdE(right) + '</b></div>' +
+    (x.sym ? '<div class="bdS">' + bdE(x.sym) + '</div>' : '') +
+    (x.pct !== null && (x.type === 'PJ' || x.type === 'TK') ? '<div class="bdBar"><i style="width:' + Math.min(100, x.pct) + '%;background:' + (BD_COLOR[x.type]) + '"></i></div>' : '') +
+    (x.wait ? '<div class="bdM">รอ: ' + bdE(x.wait) + '</div>' : '') +
+    (sub ? '<div class="bdM">' + bdE(sub) + '</div>' : '') +
+    (x.tags.length || x.late ? '<div class="bdTags">' + (x.late ? '<span class="tg r">เลยกำหนด</span>' : '') + x.tags.map(t => '<span class="tg' + (t === 'ไลน์หยุด' ? ' r' : '') + '">' + bdE(t) + '</span>').join('') + '</div>' : '') + '</button>';
+}
+function bdMain(d) {
+  const k = d.kpi;
+  const kp = (n, v, c, f) => '<button type="button" class="bdK' + (f ? ' ' + f : '') + '" data-a="kpi" data-v="' + (f || '') + '"><span>' + n + '</span><b style="color:' + c + '">' + v + '</b></button>';
+  let h = '';
+  if (d.alerts.length) h += '<div class="bdAlert"><b>ต้องดูตอนนี้ (' + d.alerts.length + ')</b>' + d.alerts.map(x => '<button type="button" data-a="open" data-v="' + bdE(x.no) + '"><span>' + bdE(x.pr + ' · ' + (x.mc || x.no) + (x.down ? ' ไลน์หยุด' : '') + ' · ' + (x.k === 'open' ? 'ยังไม่มีคนรับ' : x.st + (x.tech ? ' (' + x.tech + ')' : ''))) + '</span><b>' + bdDur(x.age) + '</b></button>').join('') + '</div>';
+  h += '<div class="bdKs">' + kp('งานเปิดอยู่', k.open, '#17212B') + kp('กำลังทำ', k.doing, '#163A5F') + kp('รอรับงาน', k.waitAccept, '#92400E') +
+    kp('รออะไหล่/ภายนอก', k.wait, '#17212B') + kp('รอตรวจรับ', k.done, '#0F766E') + kp('เลยกำหนด', k.late, '#B42318', 'late') + '</div>';
+  const mx = Math.max(1, ...d.types.map(t => t.open));
+  h += '<div class="card"><div class="bdL"><b>แยกตามประเภท</b><span class="hint" style="margin:0">เปิดอยู่ / วันนี้ปิด</span></div>' + d.types.map(t =>
+    '<div class="bdTy"><b style="color:' + BD_COLOR[t.t] + '">' + t.t + '</b><div class="bdBar"><i style="width:' + Math.round(t.open / mx * 100) + '%;background:' + BD_COLOR[t.t] + '"></i></div><span>' + t.open + ' / ' + t.closed + '</span></div>').join('') + '</div>';
+  const dc = d.decide;
+  if (dc.pj || dc.tkExt || dc.doneOld) h += '<div class="card"><b>รอการตัดสินใจ</b>' + (dc.pj ? '<div class="bdL"><span>PJ รออนุมัติ</span><b>' + dc.pj + '</b></div>' : '') +
+    (dc.tkExt ? '<div class="bdL"><span>TK ขอเลื่อนกำหนด</span><b>' + dc.tkExt + '</b></div>' : '') + (dc.doneOld ? '<div class="bdL"><span>ซ่อมเสร็จ รอยืนยันเกิน 1 วัน</span><b class="tr">' + dc.doneOld + '</b></div>' : '') + '</div>';
+  const t = d.today;
+  const cmp = (v, a) => '<span class="hint" style="margin:0">' + (v >= a ? '▲' : '▼') + Math.abs(Math.round((v - a) * 10) / 10) + '</span>';
+  h += '<div class="card"><div class="bdL"><b>วันนี้</b><span class="hint" style="margin:0">เทียบเฉลี่ย 7 วัน</span></div><div class="bdT3"><div><span class="hint" style="margin:0">แจ้งใหม่</span><b>' + t.rep + '</b> ' + cmp(t.rep, t.repAvg) +
+    '</div><div><span class="hint" style="margin:0">ปิดแล้ว</span><b>' + t.closed + '</b> ' + cmp(t.closed, t.closedAvg) + '</div><div><span class="hint" style="margin:0">Downtime (งานที่ปิด)</span><b>' + bdDur(t.down) + '</b></div></div></div>';
+  if (d.recent.length) h += '<div class="card"><b>ความเคลื่อนไหวล่าสุด</b>' + d.recent.map(e => '<div class="bdEv"><span>' + bdE(e.hm) + '</span><span>' + bdE(e.what) + ' · ' + bdE(e.type) + ' ' + bdE(e.mc || e.no) + '</span></div>').join('') + '</div>';
+  return h;
+}
+function bdChips() {
+  const d = BD.d, f = BD.f;
+  const types = ['', 'BM', 'CM', 'PS', 'PM', 'PJ', 'TK'];
+  const teams = [...new Set(d.items.map(x => x.team).filter(Boolean))].sort();
+  const techs = [...new Set(d.items.map(x => x.tech).filter(Boolean))].sort();
+  const sel = (id, lab, arr, cur) => '<select class="bdSel" aria-label="' + lab + '" data-f="' + id + '"><option value="">' + lab + ': ทั้งหมด</option>' + arr.map(v => '<option' + (v === cur ? ' selected' : '') + '>' + bdE(v) + '</option>').join('') + '</select>';
+  return '<div class="chips">' + types.map(t => '<button type="button" class="chip' + (f.type === t ? ' on' : '') + '" data-a="type" data-v="' + t + '">' + (t || 'ทุกประเภท') + '</button>').join('') + '</div>' +
+    '<div class="chips">' + (teams.length > 1 ? sel('team', 'ทีม', teams, f.team) : '') + (techs.length > 1 ? sel('who', 'คน', techs, f.who) : '') +
+    '<button type="button" class="chip' + (f.late ? ' on' : '') + '" data-a="late">เฉพาะเลยกำหนด</button></div>';
+}
+function bdBoard(d) {
+  const list = bdItems();
+  let h = bdChips();
+  BD_COLS.forEach(c => {
+    const xs = list.filter(x => x.k === c[0]);
+    if (!xs.length && c[0] === 'approval') return;
+    h += '<div class="bdCol"><div class="bdL" style="color:' + c[2] + '"><b>' + c[1] + '</b><b>' + xs.length + '</b></div>' + (xs.length ? xs.map(bdCard).join('') : '<div class="hint">ไม่มีงาน</div>') + '</div>';
+  });
+  return h;
+}
+function bdTk(d) {
+  const me = d.me.name;
+  const f = BD.f.tk || '';
+  const all = d.items.filter(x => x.type === 'TK');
+  const xs = all.filter(x => !f || (f === 'by' ? x.by === me : f === 'mine' ? x.mine : x.tags.indexOf('ขอเลื่อน') >= 0));
+  const n = (lab, v, c) => '<div class="bdK" style="cursor:default"><span>' + lab + '</span><b style="color:' + c + '">' + v + '</b></div>';
+  let h = '<div class="bdKs four">' + n('ค้าง', all.length, '#17212B') + n('เลยกำหนด', all.filter(x => x.late).length, '#B42318') +
+    n('ไม่รับทราบ', all.filter(x => x.tags.indexOf('ยังไม่รับทราบ') >= 0).length, '#92400E') + n('รอตรวจรับ', all.filter(x => x.k === 'done').length, '#0F766E') + '</div>';
+  h += '<div class="chips">' + [['', 'ทั้งหมด'], ['by', 'ที่ฉันมอบหมาย'], ['mine', 'ที่ฉันรับ'], ['ext', 'ขอเลื่อน']].map(c => '<button type="button" class="chip' + (f === c[0] ? ' on' : '') + '" data-a="tkf" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>';
+  if (d.links && d.links.tk) h += '<a class="bdBtn" href="' + bdE(d.links.tk) + '">+ มอบหมายงานใหม่</a>';
+  h += xs.length ? xs.map(x => bdCard(Object.assign({}, x, { sym: x.sym, area: x.by ? 'มอบหมายโดย ' + x.by : x.area }))).join('') : '<div class="hint">ไม่มีงานมอบหมายที่ค้าง</div>';
+  if (d.tkRate.length) h += '<div class="card"><b>ทันกำหนด 30 วัน (รายคน)</b>' + d.tkRate.map(r => '<div class="bdL"><span>' + bdE(r.n) + '</span><span>' + Math.round(r.ok / r.all * 100) + '% (' + r.ok + '/' + r.all + ')</span></div>').join('') + '</div>';
+  return h;
+}
+function bdPeople(d) {
+  if (!d.people.length) return '<div class="hint">ไม่มีรายชื่อในขอบเขตของคุณ</div>';
+  const dot = { busy: '#C2410C', hold: '#1D4ED8', free: '#9AA6B2' };
+  let h = '<div class="hint" style="margin:0"><span class="dot" style="background:#C2410C"></span> กำลังซ่อม &nbsp; <span class="dot" style="background:#1D4ED8"></span> มีงานรับไว้ &nbsp; <span class="dot" style="background:#9AA6B2"></span> ว่าง</div>';
+  let team = null;
+  d.people.forEach(p => {
+    if (p.team !== team) { team = p.team; h += '<div class="bdGrp">' + bdE(team) + '</div>'; }
+    h += '<button type="button" class="bdJob" data-a="who" data-v="' + bdE(p.n) + '"><div class="bdL"><span><span class="dot" style="background:' + dot[p.state] + '"></span> <b>' + bdE(p.n) + '</b></span><span><span class="ct">ถือ ' + p.hold + '</span>' + (p.late ? ' <span class="ct r">เลย ' + p.late + '</span>' : '') + '</span></div>' +
+      (p.cur ? '<div class="bdS">ตอนนี้: ' + bdE(p.cur) + '</div>' : '') + (p.queue ? '<div class="bdM">' + bdE(p.queue) + '</div>' : '') +
+      (!p.hold ? '<div class="bdM">ว่าง · วันนี้ทำเสร็จ ' + p.today + ' งาน</div>' : '') + '</button>';
+  });
+  return h;
+}
+function bdMine(d) {
+  const mine = d.items.filter(x => x.mine);
+  const doing = mine.filter(x => x.k === 'doing');
+  const rest = mine.filter(x => x.k !== 'doing');
+  const free = d.items.filter(x => !x.mine && x.k === 'open' && !x.tech);
+  const own = d.me.scope === 'req' ? d.items : [];
+  let h = '';
+  const act = x => (x.url.done ? '<a class="bdBtn" href="' + bdE(x.url.done) + '">บันทึกงาน / เสร็จ</a>' : '');
+  if (d.me.scope === 'req') return own.length ? '<div class="bdGrp">งานที่ฉันแจ้ง (' + own.length + ')</div>' + own.map(x => bdCard(x) + (x.url.close ? '<a class="bdBtn" href="' + bdE(x.url.close) + '">ตรวจรับ / ปิดงาน</a>' : '')).join('') : '<div class="hint">ไม่มีงานค้างที่คุณแจ้ง</div>';
+  h += '<div class="bdGrp">กำลังทำ (' + doing.length + ')</div>' + (doing.length ? doing.map(x => bdCard(x) + act(x)).join('') : '<div class="hint">ยังไม่มีงานที่กำลังทำ</div>');
+  h += '<div class="bdGrp">รับไว้ / ต่อคิว (' + rest.length + ')</div>' + (rest.length ? rest.map(bdCard).join('') : '<div class="hint">ไม่มี</div>');
+  if (free.length) h += '<div class="bdGrp">งานทีมที่ยังไม่มีคนรับ (' + free.length + ')</div>' + free.map(bdCard).join('') + '<div class="hint">กดรับงานจากการ์ดในกลุ่ม LINE</div>';
+  return h;
+}
+function bdDetail(x) {
+  let h = '<button type="button" class="bdBack" data-a="back">‹ กลับ</button>';
+  h += '<div class="card"><div>' + bdBadge(x.type, x.pr) + ' <span class="tg">' + bdE(x.st) + '</span>' + (x.late ? ' <span class="tg r">เลยกำหนด</span>' : '') + x.tags.map(t => ' <span class="tg">' + bdE(t) + '</span>').join('') + '</div>' +
+    '<div style="font-size:18px;font-weight:700;margin-top:6px">' + bdE(x.mc || x.no) + '</div>' + (x.sym ? '<div>' + bdE(x.sym) + '</div>' : '') +
+    '<div class="bdM">' + bdE([x.area, 'แจ้งโดย ' + (x.rep || '-'), x.t.rep].filter(Boolean).join(' · ')) + '</div>' +
+    (x.tech ? '<div class="bdM">ผู้รับผิดชอบ: ' + bdE(x.tech + (x.helpers ? ' (+' + x.helpers + ')' : '')) + (x.by ? ' · มอบหมายโดย ' + bdE(x.by) : '') + '</div>' : '') +
+    (x.due ? '<div class="bdM">กำหนด ' + bdE(x.due) + '</div>' : '') + (x.pct !== null ? '<div class="bdBar" style="margin-top:8px"><i style="width:' + Math.min(100, x.pct) + '%;background:' + BD_COLOR[x.type] + '"></i></div><div class="bdM">ความคืบหน้า ' + x.pct + '%</div>' : '') +
+    (x.wait ? '<div class="bdM">รอ: ' + bdE(x.wait) + '</div>' : '') + '</div>';
+  if (x.type !== 'TK' && x.type !== 'PJ') h += '<div class="card"><b>เวลาแต่ละช่วง</b>' + x.seg.map(s => '<div class="bdL"><span>' + bdE(s[0]) + '</span><b class="' + (s[2] !== null && s[1] !== null && s[1] > s[2] ? 'tr' : '') + '">' + (s[1] === null ? '<span class="hint" style="margin:0">–</span>' : bdDur(s[1]) + (s[2] !== null ? ' / เกณฑ์ ' + s[2] : '')) + '</b></div>').join('') + '</div>';
+  const tl = [['แจ้ง', x.t.rep], ['รับงาน', x.t.acc], ['เริ่มงาน', x.t.sta], ['เครื่องเดิน', x.t.run], ['ทำเสร็จ', x.t.com], ['ปิดงาน', x.t.clo]].filter(t => t[1]);
+  h += '<div class="card"><b>ไทม์ไลน์</b>' + tl.map(t => '<div class="bdEv"><span style="width:86px">' + bdE(t[1]) + '</span><span>' + t[0] + '</span></div>').join('') + '</div>';
+  const b = [];
+  if (x.url.done) b.push('<a class="bdBtn" href="' + bdE(x.url.done) + '">บันทึกงาน</a>');
+  if (x.url.close) b.push('<a class="bdBtn" href="' + bdE(x.url.close) + '">ตรวจรับ / ปิดงาน</a>');
+  if (x.url.assign) b.push('<a class="bdBtn line" href="' + bdE(x.url.assign) + '">มอบหมาย</a>');
+  if (x.url.pj) b.push('<a class="bdBtn line" href="' + bdE(x.url.pj) + '">รายละเอียด PJ</a>');
+  if (x.url.photo) b.push('<a class="bdBtn line" href="' + bdE(x.url.photo) + '">ดูรูป</a>');
+  return h + (b.length ? '<div class="bdBtns">' + b.join('') + '</div>' : '');
+}
+function bdTv(d) {
+  const k = d.kpi;
+  const kp = (n, v, c, bg) => '<div class="tvK"' + (bg ? ' style="background:' + bg + '"' : '') + '><span>' + n + '</span><b style="color:' + c + '">' + v + '</b></div>';
+  const card = x => '<div class="tvJ' + (x.down || (x.pr === 'P1' && x.k === 'open') ? ' red' : '') + '"><div class="bdL"><span>' + bdBadge(x.type, x.pr) + ' <b>' + bdE(x.mc || x.no) + '</b></span><b>' + (x.pct !== null && x.type !== 'BM' ? x.pct + '%' : bdE(bdDur(x.stMin))) + '</b></div><span class="tvS">' +
+    bdE([x.tech || (x.k === 'open' ? 'ยังไม่มีคนรับ' : ''), x.wait || x.sym].filter(Boolean).join(' · ')) + '</span></div>';
+  const col = (lab, c, xs) => '<div class="tvC"><div class="bdL tvH" style="color:' + c + '"><b>' + lab + '</b><b>' + xs.length + '</b></div>' + xs.slice(0, 5).map(card).join('') + (xs.length > 5 ? '<span class="tvS">+ อีก ' + (xs.length - 5) + ' งาน</span>' : '') + '</div>';
+  const it = d.items;
+  const tk = it.filter(x => x.type === 'TK').sort((a, b) => (b.late - a.late));
+  return '<div class="tv"><div class="bdL"><h1>ติดตามงานวิศวกรรม</h1><span class="tvClock"><span class="bdLive" id="bdLive"><i></i>สด</span> <b>' + bdE(d.now.slice(0, 5)) + '</b> ' + bdE(d.date) + '</span></div>' +
+    '<div class="tvKs">' + kp('เปิดอยู่', k.open, '#F3F6F8') + kp('กำลังทำ', k.doing, '#93C5FD') + kp('รอรับงาน', k.waitAccept, '#FCD34D') + kp('รออะไหล่/ภายนอก', k.wait, '#F3F6F8') + kp('รอตรวจรับ', k.done, '#5EEAD4') + kp('เลยกำหนด', k.late, '#FCA5A5', '#5B1A16') + '</div>' +
+    '<div class="tvCs">' + col('รอรับงาน', '#FCD34D', it.filter(x => x.k === 'open' && x.type !== 'TK')) + col('กำลังทำ', '#93C5FD', it.filter(x => x.k === 'doing' && x.type !== 'TK')) +
+    col('รอ', '#E2E8F0', it.filter(x => x.k === 'wait' && x.type !== 'TK')) + col('มอบหมาย TK', '#86EFAC', tk) + '</div>' +
+    '<div class="bdL tvS"><span>วันนี้: แจ้ง ' + d.today.rep + ' · ปิด ' + d.today.closed + ' · Downtime ' + bdE(bdDur(d.today.down)) + '</span><span>รีเฟรชทุก ' + d.refresh + ' วินาที · อัปเดต ' + bdE(d.now) + '</span></div></div>';
+}
+
 function start() {
   const q = new URLSearchParams(location.search);
   if (String(q.get('t') || '').toLowerCase() === 'pjview') { pjviewStart(q); return; } // ABN 2.10
@@ -2635,6 +2895,7 @@ function start() {
   if (String(q.get('t') || '').toLowerCase() === 'close') { closeStart(q); return; } // ABN 2.10.5
   if (String(q.get('t') || '').toLowerCase() === 'tk') { tkStart(q); return; } // ABN 2.10.6
   if (String(q.get('t') || '').toLowerCase() === 'assign') { asStart(q); return; }
+  if (String(q.get('t') || '').toLowerCase() === 'board') { bdStart(q); return; } // ABN 2.10.9
   machine = oneLine(q.get('m') || '').toUpperCase();
   machineName = oneLine(q.get('n') || '');
   fixedMc = !!machine;
@@ -2696,7 +2957,9 @@ function start() {
 }
 
 document.getElementById('ver').textContent = FORM_VERSION;
-if (typeof liff === 'undefined') {
+const Q0 = new URLSearchParams(location.search);
+if (String(Q0.get('t') || '').toLowerCase() === 'board' && Q0.get('tv')) { bdStart(Q0); } // ABN 2.10.9: จอใหญ่ ไม่ต้องล็อกอิน LINE
+else if (typeof liff === 'undefined') {
   window.__formErr('โหลดระบบ LINE (LIFF SDK) ไม่ได้: ตรวจอินเทอร์เน็ต แล้วเปิดใหม่');
 } else if (!/^\d{6,}-\w+$/.test(String(LIFF_ID).trim())) {
   window.__formErr('ยังไม่ได้ใส่ LIFF_ID ในไฟล์ index.html (ตอนนี้เป็น: ' + LIFF_ID + ')');
